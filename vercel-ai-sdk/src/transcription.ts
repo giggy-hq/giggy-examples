@@ -87,7 +87,7 @@ export function createTranscriptionModel(config: GiggyModelConfig, settings: Gig
         generation = statusPayload.generation || statusPayload;
         if (generation.generation_uuid !== generationId) throw new Error('Giggy generation identity changed during polling.');
         if (generation.status === 'completed') break;
-        if (generation.status === 'failed' || generation.status === 'cancelled') throw new Error('Giggy transcription ended with status ' + generation.status + '.');
+        if (generation.status === 'failed' || generation.status === 'cancelled' || generation.status === 'admission_failed') throw new Error('Giggy transcription ended with status ' + generation.status + '.');
         await sleep(Math.min(args.pollIntervalMs, Math.max(1, deadline - Date.now())), signal);
       }
       if (!generation || generation.status !== 'completed') throw new Error('Giggy transcription exceeded the configured deadline; inspect generation ' + generationId + ' before taking action.');

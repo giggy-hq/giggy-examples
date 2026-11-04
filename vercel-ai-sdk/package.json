@@ -1,6 +1,6 @@
 {
   "name": "@giggy-ai/vercel-ai-sdk-provider",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Giggy text-to-speech and asynchronous transcription models for Vercel AI SDK",
   "main": "./dist/src/provider.js",

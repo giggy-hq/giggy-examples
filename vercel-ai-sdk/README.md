@@ -11,7 +11,7 @@ The provider exposes only speech and transcription models. It does not expose te
 ## Install
 
 ```sh
-npm install @giggy-ai/vercel-ai-sdk-provider@0.1.0
+npm install @giggy-ai/vercel-ai-sdk-provider@0.1.1
 ```
 
 ## Usage

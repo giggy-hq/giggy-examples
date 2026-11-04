@@ -61,6 +61,23 @@ test('recording model makes one upload attempt after admission errors', async ()
   const model = createTranscriptionModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async () => { uploads++; throw new Error('connection lost'); } });
   await assert.rejects(Promise.resolve(model.doGenerate({ audio: testWav(), mediaType: 'audio/wav' })), /connection lost/);
   assert.equal(uploads, 1);
+  for (const status of ['failed', 'cancelled', 'admission_failed']) {
+    let terminalUploads = 0;
+    let lookups = 0;
+    const generationId = '00000000-0000-4000-8000-000000000000';
+    const terminalModel = createTranscriptionModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (input) => {
+      if (String(input).includes('/audio/transcriptions?')) {
+        terminalUploads++;
+        return Response.json({ generation: { generation_uuid: generationId, status: 'queued' } }, { status: 202 });
+      }
+      if (!String(input).includes('/generations/')) throw new Error('Terminal generation must not download an artifact.');
+      lookups++;
+      return Response.json({ generation: { generation_uuid: generationId, status } });
+    } }, { timeoutMs: 210, pollIntervalMs: 50 });
+    await assert.rejects(Promise.resolve(terminalModel.doGenerate({ audio: testWav(), mediaType: 'audio/wav' })), new RegExp('ended with status ' + status));
+    assert.equal(terminalUploads, 1);
+    assert.equal(lookups, 1);
+  }
 });
 
 test('rejects unsupported audio and invalid base URLs', async () => {
