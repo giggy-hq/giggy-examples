@@ -110,6 +110,52 @@ jobs:
         run: |
           python smoke_test.py
 
+  vercel-ai-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: vercel-ai-sdk/package-lock.json
+      - name: Install provider dependencies
+        working-directory: vercel-ai-sdk
+        run: npm ci --ignore-scripts
+      - name: Test and type-check the compiled provider
+        working-directory: vercel-ai-sdk
+        run: |
+          npm test
+          npm run typecheck
+          node --input-type=module -e "import { createGiggy } from './dist/src/provider.js'; const provider = createGiggy({apiKey:'offline-fixture'}); if (provider.speechModel('giggyspeech').specificationVersion !== 'v4' || provider.transcriptionModel('giggyspeech-stt').specificationVersion !== 'v4') throw new Error('Invalid model exports');"
+      - name: Validate the release tarball without publishing
+        working-directory: vercel-ai-sdk
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/giggy-provider-pack.json"
+          python - <<'PY'
+          import json
+          import os
+          import tarfile
+          from pathlib import Path
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          result = json.loads((temporary / "giggy-provider-pack.json").read_text(encoding="utf-8"))[0]
+          with tarfile.open(temporary / result["filename"]) as archive:
+              names = set(archive.getnames())
+              required = {"package/package.json", "package/README.md", "package/LICENSE"}
+              for module in ("provider", "speech", "transcription"):
+                  required.update({f"package/dist/src/{module}.js", f"package/dist/src/{module}.d.ts"})
+              assert required <= names, "Release tarball is missing runtime, types or license"
+              assert names == required, "Unexpected files in release tarball"
+              metadata = json.load(archive.extractfile("package/package.json"))
+              assert not metadata.get("private", False), "Approved provider release must be publishable"
+              assert metadata["exports"]["."]["import"] == "./dist/src/provider.js"
+              assert metadata["exports"]["."]["types"] == "./dist/src/provider.d.ts"
+              assert archive.extractfile("package/LICENSE").read() == Path("../LICENSE").read_bytes()
+          print("Compiled provider tarball, types, license and publication metadata verified.")
+          PY
+
   static:
     runs-on: ubuntu-latest
 

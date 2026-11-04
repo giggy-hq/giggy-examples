@@ -1,0 +1,51 @@
+{
+  "name": "@giggy-ai/vercel-ai-sdk-provider",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Giggy text-to-speech and asynchronous transcription models for Vercel AI SDK",
+  "main": "./dist/src/provider.js",
+  "types": "./dist/src/provider.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/provider.d.ts",
+      "import": "./dist/src/provider.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giggy-ai/giggy-examples.git",
+    "directory": "vercel-ai-sdk"
+  },
+  "homepage": "https://giggy.ai/docs/speech-api",
+  "bugs": {
+    "url": "https://github.com/giggy-ai/giggy-examples/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --noEmit false --declaration --outDir dist",
+    "test": "npm run build && tsx --test test/provider.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "^4.0.34",
+    "ai": "^7.0.153"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^6.0.3"
+  }
+}

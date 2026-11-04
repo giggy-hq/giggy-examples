@@ -201,6 +201,7 @@ GET https://api.giggy.ai/v1/voices
 | Pipecat Python | [pipecat/python/](pipecat/python/) |
 | Vapi custom TTS | [vapi/](vapi/) |
 | MCP | [mcp/](mcp/) |
+| Vercel AI SDK speech and recorded transcription | [vercel-ai-sdk/](vercel-ai-sdk/) |
 
 ## Node.js: Batch TTS
 
