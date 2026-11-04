@@ -86,7 +86,7 @@ export GIGGY_API_KEY="YOUR_API_KEY"
 node node/basic-tts/index.mjs --stt recording.wav --mode batch --output transcript.txt
 ```
 
-Run the Node command from this repository's root with the SDK installed where Node can resolve it. The program logs its UUID, waits for durable completion, and writes the canonical text. Batch is free for 0.5–60 seconds; use paid `--mode fast` for longer recordings, up to 12 hours. Use paid `--mode streaming` for early provisional text: previews go to stderr, while stdout and transcript.txt receive only the final result.
+Run the Node command from this repository's root with the SDK installed where Node can resolve it. The program logs its UUID, waits for durable completion, and writes the canonical text. Batch is free for 0.5 seconds–25 minutes; use paid `--mode fast` for longer recordings, up to 12 hours. Use paid `--mode streaming` for early provisional text: previews go to stderr, while stdout and transcript.txt receive only the final result.
 
 The program's waits are bounded by AbortSignals. A timeout/abort stops the client wait and does not cancel an uploaded recording. Keep the logged UUID and inspect it before submitting another request. No upload or frame is retried automatically. EOF alone is not proof of success; the final generation/result checks provide that proof.
 

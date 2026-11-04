@@ -34,7 +34,7 @@ This same executable also supports STT. Install the published official Python SD
 python python/basic-tts/main.py --stt recording.wav --mode batch --output transcript.txt
 ```
 
-Batch is free for recordings lasting 0.5–60 seconds. For longer call recordings, select `--mode fast` (paid; up to 12 hours). For a provisional transcript during processing, use `--mode streaming` (paid). Preview lines go to stderr; stdout and the optional output file contain only the final transcript.
+Batch is free for recordings lasting 0.5 seconds–25 minutes. For longer call recordings, select `--mode fast` (paid; up to 12 hours). For a provisional transcript during processing, use `--mode streaming` (paid). Preview lines go to stderr; stdout and the optional output file contain only the final transcript.
 
 The program logs the generation UUID, polls durable status with a bounded deadline, fetches the signed transcript with no forwarded API key, and exits on failure. Keep that UUID for support or reconciliation after interruption. It never automatically repeats the upload. Existing retention/deletion rules govern the result; saving transcript.txt creates a separate copy that your application must protect and delete according to its own policy.
 
