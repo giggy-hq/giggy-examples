@@ -203,6 +203,7 @@ GET https://api.giggy.ai/v1/voices
 | MCP | [mcp/](mcp/) |
 | Vercel AI SDK speech and recorded transcription | [vercel-ai-sdk/](vercel-ai-sdk/) |
 | TanStack AI recording transcription | [tanstack-ai/](tanstack-ai/) |
+| LangChain recording transcription to documents | [langchain/](langchain/) |
 
 ## Node.js: Batch TTS
 
