@@ -8,6 +8,36 @@ permissions:
   contents: read
 
 jobs:
+  tanstack-recording:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tanstack-ai/package-lock.json
+      - name: Validate TanStack recording adapter without inference
+        working-directory: tanstack-ai
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run typecheck
+          npm pack --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/giggy-tanstack-pack.json"
+          python - <<'PY'
+          import json, os, tarfile
+          from pathlib import Path
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          packed = json.loads((temporary / "giggy-tanstack-pack.json").read_text())[0]
+          with tarfile.open(temporary / packed["filename"]) as archive:
+              assert set(archive.getnames()) == {
+                  "package/package.json", "package/README.md", "package/LICENSE",
+                  "package/dist/src/transcription.js", "package/dist/src/transcription.d.ts",
+              }
+              assert json.load(archive.extractfile("package/package.json")).get("private", False) is False
+              assert archive.extractfile("package/LICENSE").read() == Path("../LICENSE").read_bytes()
+          PY
+
   node:
     runs-on: ubuntu-latest
 
