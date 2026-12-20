@@ -1,14 +1,16 @@
 {
   "name": "@giggy-ai/zapier-integration",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Zapier Platform integration for Giggy speech generation and transcription",
   "main": "index.js",
-  "scripts": { "test": "jest --runInBand" },
-  "dependencies": { "zapier-platform-core": "19.2.1" },
+  "scripts": {
+    "test": "jest --runInBand"
+  },
+  "dependencies": { "zapier-platform-core": "19.4.0" },
   "devDependencies": {
-    "nock": "^14.0.10",
     "jest": "^30.2.0",
-    "zapier-platform-cli": "^19.2.1"
+    "nock": "^14.0.10",
+    "zapier-platform-cli": "^19.4.0"
   }
 }

@@ -21,9 +21,9 @@ const perform = async (z, bundle) => {
 module.exports = {
   key: 'get_transcription',
   noun: 'Transcription',
-  display: { label: 'Get Transcription', description: 'Retrieve generation status and the transcript after durable completion.' },
+  display: { label: 'Get Transcription', description: 'Finds the generation status and transcript of a transcription after durable completion.' },
   operation: {
-    inputFields: [{ key: 'generation_uuid', required: true, type: 'string' }],
+    inputFields: [{ key: 'generation_uuid', label: 'Generation UUID', required: true, type: 'string', helpText: 'UUID returned by Submit Transcription.' }],
     perform,
     sample: { generation_uuid: '00000000-0000-4000-8000-000000000000', status: 'queued' },
   },

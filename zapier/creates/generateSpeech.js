@@ -36,15 +36,20 @@ const perform = async (z, bundle) => {
 module.exports = {
   key: 'generate_speech',
   noun: 'Speech',
-  display: { label: 'Generate Speech', description: 'Generate an MP3 speech file from text.' },
+  display: { label: 'Generate Speech', description: 'Generates an MP3 speech file from text.' },
   operation: {
     inputFields: [
-      { key: 'text', required: true, type: 'text' },
-      { key: 'voice_id', required: true, type: 'string', helpText: 'A Giggy voice UUID.' },
-      { key: 'mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch' },
-      { key: 'request_id', required: true, type: 'string', helpText: 'Unique value for this synthesis request. Do not repeat after an ambiguous timeout.' },
+      { key: 'text', label: 'Text', required: true, type: 'text', helpText: 'Text to synthesize into MP3 speech.' },
+      { key: 'voice_id', label: 'Voice', required: true, type: 'string', dynamic: 'list_voices.id.name', helpText: 'Select the voice to use for the speech, or enter a custom Giggy voice UUID.' },
+      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for synthesis. Batch is the default; Fast is paid.' },
+      { key: 'request_id', label: 'Idempotency Key', required: true, type: 'string', helpText: 'Unique value for this synthesis request. Do not repeat after an ambiguous timeout.' },
     ],
     perform,
-    sample: { id: 'speech-sample', file: 'https://api.giggy.ai/' },
+    sample: { id: 'speech-sample', file: 'https://api.giggy.ai/sample.mp3', content_type: 'audio/mpeg', byte_length: 24576 },
+    outputFields: [
+      { key: 'file', label: 'Audio File' },
+      { key: 'content_type', label: 'Content Type' },
+      { key: 'byte_length', label: 'Byte Length', type: 'integer' },
+    ],
   },
 };

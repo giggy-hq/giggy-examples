@@ -72,6 +72,29 @@ describe('Giggy Zapier actions', () => {
       .rejects.toThrow('Giggy returned empty MP3 audio.');
   });
 
+  test('authenticates against /v1/voices and returns key_hint for connectionLabel', async () => {
+    const authScope = nock('https://api.giggy.ai', { reqheaders: { authorization: `Bearer ${apiKey}` } })
+      .get('/v1/voices')
+      .query({ limit: '1' })
+      .reply(200, { voices: [{ voice_id: 'v-1', name: 'Ava' }] });
+    const result = await tester(app.authentication.test, bundle({}));
+    expect(result).toEqual({ status: 'connected', key_hint: '...test' });
+    expect(authScope.isDone()).toBe(true);
+  });
+
+  test('lists voices for the dynamic voice_id dropdown', async () => {
+    const voicesScope = nock('https://api.giggy.ai', { reqheaders: { authorization: `Bearer ${apiKey}` } })
+      .get('/v1/voices')
+      .query({ offset: '0', limit: '50' })
+      .reply(200, { voices: [{ voice_id: 'v-1', name: 'Ava', language: 'en' }, { voice_id: 'v-2', name: 'Parsa' }] });
+    const result = await tester(app.triggers.list_voices.operation.perform, bundle({}));
+    expect(result).toEqual([
+      { id: 'v-1', name: 'Ava (en)' },
+      { id: 'v-2', name: 'Parsa' },
+    ]);
+    expect(voicesScope.isDone()).toBe(true);
+  });
+
   test('fetches signed transcript without forwarding the Giggy key', async () => {
     nock('https://api.giggy.ai', { reqheaders: { 'xi-api-key': apiKey } })
       .get('/v1/generations/00000000-0000-4000-8000-000000000000')

@@ -48,13 +48,13 @@ const perform = async (z, bundle) => {
 module.exports = {
   key: 'submit_transcription',
   noun: 'Transcription',
-  display: { label: 'Submit Transcription', description: 'Submit a WAV recording and return its asynchronous generation ID.' },
+  display: { label: 'Submit Transcription', description: 'Submits a WAV recording for transcription and returns its generation ID.' },
   operation: {
     inputFields: [
-      { key: 'audio_file', required: true, type: 'string', label: 'HTTPS WAV file URL' },
-      { key: 'mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch' },
-      { key: 'language', type: 'string', required: false },
-      { key: 'client_request_id', type: 'string', required: false, helpText: 'Optional UUID request identity. It is not permission to retry an ambiguous upload.' },
+      { key: 'audio_file', required: true, type: 'file', label: 'WAV Audio File', helpText: 'PCM16 mono 16 kHz WAV recording (at least 0.5 seconds) or HTTPS WAV file URL from a prior Zap step.' },
+      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for transcription. Batch is the default; Fast is paid.' },
+      { key: 'language', label: 'Language', type: 'string', required: false, helpText: 'Optional ISO language code (for example, en, es, or fr). Leave blank for automatic detection.' },
+      { key: 'client_request_id', label: 'Client Request ID', type: 'string', required: false, helpText: 'Optional UUID request identity. It is not permission to retry an ambiguous upload.' },
     ],
     perform,
     sample: { generation_uuid: '00000000-0000-4000-8000-000000000000', status: 'queued' },
