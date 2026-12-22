@@ -6,7 +6,7 @@ The saved **Connect to Giggy Speech MCP** request uses HTTP (Streamable HTTP), `
 
 1. Connect and inspect the server's current tool schemas.
 2. Call `list_voices` with `language: "English"`, `limit: 10`.
-3. Use a returned `voice_id` in `generate_speech`; explicitly choose `mode: "batch"` for free queued speech. Use a fresh `idempotency_key` for each intended generation.
+3. Use a returned `voice_id` in `generate_speech`; explicitly choose `mode: "batch"` for the lowest-cost queued speech (it uses credits). Use a fresh `idempotency_key` for each intended generation.
 4. Retain `generation.generation_uuid`, then poll `get_speech_generation` until completed. Do not resubmit while queued or processing.
 5. Fetch `generation.result.url` without attaching your Giggy API key. The signed result URL is private.
 

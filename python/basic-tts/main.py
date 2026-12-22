@@ -47,7 +47,7 @@ else:
     API_URL = "https://api.giggy.ai/v1/text-to-speech"
 
     payload = {
-        "text": r"""Welcome to Giggy's free text-to-speech API.""",
+        "text": r"""Welcome to Giggy's text-to-speech API.""",
         "voice_id": os.environ["GIGGY_VOICE_ID"],
         "model_id": "giggyspeech",
         "mode": "batch",

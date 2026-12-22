@@ -41,7 +41,7 @@ module.exports = {
     inputFields: [
       { key: 'text', label: 'Text', required: true, type: 'text', helpText: 'Text to synthesize into MP3 speech.' },
       { key: 'voice_id', label: 'Voice', required: true, type: 'string', dynamic: 'list_voices.id.name', helpText: 'Select the voice to use for the speech, or enter a custom Giggy voice UUID.' },
-      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for synthesis. Batch is the default; Fast is paid.' },
+      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for synthesis. Batch costs the fewest credits; Fast has higher priority.' },
       { key: 'request_id', label: 'Idempotency Key', required: true, type: 'string', helpText: 'Unique value for this synthesis request. Do not repeat after an ambiguous timeout.' },
     ],
     perform,

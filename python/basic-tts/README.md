@@ -1,6 +1,6 @@
-# Free Text-to-Speech API with Python — Giggy Batch
+# Text-to-Speech API with Python: Giggy Batch
 
-Generate speech with Giggy's free Batch API and save the completed MP3 as `speech.mp3`. Requires Python 3.10+ and `requests`.
+Generate speech with Giggy's lowest-cost Batch API and save the completed MP3 as `speech.mp3`. Requires Python 3.10+ and `requests`.
 
 Sign in at [Giggy](https://giggy.ai). Open Speech API → API Keys and create an API key. In the Speech API Playground, select an available voice and copy its `voice_id` UUID from the generated request preview. Keep your API key private.
 
@@ -17,7 +17,7 @@ python python/basic-tts/main.py
 
 Open `speech.mp3` from the current working directory in an MP3 player. The request uses `POST https://api.giggy.ai/v1/text-to-speech`, `model_id=giggyspeech`, `mode=batch`, `output_format=mp3_24000_160`, and `voice_settings.speed=1`, authenticated with the `xi-api-key` header.
 
-Batch uses zero credits but is queued and subject to request-size limits and rate limits. The HTTP request waits for completed audio; no job polling is required. This example allows 600 seconds per request and stops on an HTTP error, timeout, or non-audio response.
+Batch uses credits at the lowest rate ([pricing](https://giggy.ai/pricing)). It is queued and subject to request-size limits and rate limits. The HTTP request waits for completed audio; no job polling is required. This example allows 600 seconds per request and stops on an HTTP error, timeout, or non-audio response.
 
 [Giggy](https://giggy.ai) · [Speech API documentation](https://giggy.ai/docs/speech-api)
 
@@ -34,7 +34,7 @@ This same executable also supports STT. Install the published official Python SD
 python python/basic-tts/main.py --stt recording.wav --mode batch --output transcript.txt
 ```
 
-Batch is free for recordings lasting 0.5–60 seconds. For longer call recordings, select `--mode fast` (paid; up to 12 hours). For a provisional transcript during processing, use `--mode streaming` (paid). Preview lines go to stderr; stdout and the optional output file contain only the final transcript.
+Batch and Fast both accept recordings lasting 0.5 seconds–12 hours and use credits. Batch costs least; select `--mode fast` for higher queue priority. For a provisional transcript during processing, use `--mode streaming` (higher rate). Preview lines go to stderr; stdout and the optional output file contain only the final transcript.
 
 The program logs the generation UUID, polls durable status with a bounded deadline, fetches the signed transcript with no forwarded API key, and exits on failure. Keep that UUID for support or reconciliation after interruption. It never automatically repeats the upload. Existing retention/deletion rules govern the result; saving transcript.txt creates a separate copy that your application must protect and delete according to its own policy.
 

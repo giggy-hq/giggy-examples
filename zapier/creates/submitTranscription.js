@@ -52,7 +52,7 @@ module.exports = {
   operation: {
     inputFields: [
       { key: 'audio_file', required: true, type: 'file', label: 'WAV Audio File', helpText: 'PCM16 mono 16 kHz WAV recording (at least 0.5 seconds) or HTTPS WAV file URL from a prior Zap step.' },
-      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for transcription. Batch is the default; Fast is paid.' },
+      { key: 'mode', label: 'Mode', type: 'string', choices: { batch: 'Batch', fast: 'Fast' }, default: 'batch', helpText: 'Processing mode for transcription. Batch costs the fewest credits; Fast has higher priority.' },
       { key: 'language', label: 'Language', type: 'string', required: false, helpText: 'Optional ISO language code (for example, en, es, or fr). Leave blank for automatic detection.' },
       { key: 'client_request_id', label: 'Client Request ID', type: 'string', required: false, helpText: 'Optional UUID request identity. It is not permission to retry an ambiguous upload.' },
     ],
