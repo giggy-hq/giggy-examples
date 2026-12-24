@@ -8,6 +8,58 @@ permissions:
   contents: read
 
 jobs:
+  langchain-recording:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+        core: ["1.0.0", "1.7.4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate LangChain recording loader without inference
+        working-directory: langchain
+        env:
+          LANGSMITH_TRACING: "false"
+          LANGCHAIN_TRACING_V2: "false"
+        run: |
+          python -m pip install . "langchain-core==${{ matrix.core }}" pytest pytest-socket build twine==6.2.0
+          python -m pytest
+          python -m build
+          python -m twine check dist/*
+
+  tanstack-recording:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tanstack-ai/package-lock.json
+      - name: Validate TanStack recording adapter without inference
+        working-directory: tanstack-ai
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run typecheck
+          npm pack --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/giggy-tanstack-pack.json"
+          python - <<'PY'
+          import json, os, tarfile
+          from pathlib import Path
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          packed = json.loads((temporary / "giggy-tanstack-pack.json").read_text())[0]
+          with tarfile.open(temporary / packed["filename"]) as archive:
+              assert set(archive.getnames()) == {
+                  "package/package.json", "package/README.md", "package/LICENSE",
+                  "package/dist/src/transcription.js", "package/dist/src/transcription.d.ts",
+              }
+              assert json.load(archive.extractfile("package/package.json")).get("private", False) is False
+              assert archive.extractfile("package/LICENSE").read() == Path("../LICENSE").read_bytes()
+          PY
+
   node:
     runs-on: ubuntu-latest
 
@@ -109,6 +161,52 @@ jobs:
         working-directory: pipecat/python
         run: |
           python smoke_test.py
+
+  vercel-ai-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: vercel-ai-sdk/package-lock.json
+      - name: Install provider dependencies
+        working-directory: vercel-ai-sdk
+        run: npm ci --ignore-scripts
+      - name: Test and type-check the compiled provider
+        working-directory: vercel-ai-sdk
+        run: |
+          npm test
+          npm run typecheck
+          node --input-type=module -e "import { createGiggy } from './dist/src/provider.js'; const provider = createGiggy({apiKey:'offline-fixture'}); if (provider.speechModel('giggyspeech').specificationVersion !== 'v4' || provider.transcriptionModel('giggyspeech-stt').specificationVersion !== 'v4') throw new Error('Invalid model exports');"
+      - name: Validate the release tarball without publishing
+        working-directory: vercel-ai-sdk
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/giggy-provider-pack.json"
+          python - <<'PY'
+          import json
+          import os
+          import tarfile
+          from pathlib import Path
+          temporary = Path(os.environ["RUNNER_TEMP"])
+          result = json.loads((temporary / "giggy-provider-pack.json").read_text(encoding="utf-8"))[0]
+          with tarfile.open(temporary / result["filename"]) as archive:
+              names = set(archive.getnames())
+              required = {"package/package.json", "package/README.md", "package/LICENSE"}
+              for module in ("provider", "speech", "transcription"):
+                  required.update({f"package/dist/src/{module}.js", f"package/dist/src/{module}.d.ts"})
+              assert required <= names, "Release tarball is missing runtime, types or license"
+              assert names == required, "Unexpected files in release tarball"
+              metadata = json.load(archive.extractfile("package/package.json"))
+              assert not metadata.get("private", False), "Approved provider release must be publishable"
+              assert metadata["exports"]["."]["import"] == "./dist/src/provider.js"
+              assert metadata["exports"]["."]["types"] == "./dist/src/provider.d.ts"
+              assert archive.extractfile("package/LICENSE").read() == Path("../LICENSE").read_bytes()
+          print("Compiled provider tarball, types, license and publication metadata verified.")
+          PY
 
   static:
     runs-on: ubuntu-latest

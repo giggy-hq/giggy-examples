@@ -1,0 +1,54 @@
+{
+  "name": "@giggy-ai/tanstack-ai-adapter",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Giggy Batch recording transcription adapter for TanStack AI",
+  "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/transcription.d.ts",
+      "import": "./dist/src/transcription.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc --noEmit false --declaration --outDir dist",
+    "test": "npm run build && tsx --test test/transcription.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@tanstack/ai": "^1.0.1"
+  },
+  "devDependencies": {
+    "@tanstack/ai": "1.0.1",
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giggy-ai/giggy-examples.git",
+    "directory": "tanstack-ai"
+  },
+  "homepage": "https://giggy.ai/docs/speech-api",
+  "bugs": {
+    "url": "https://github.com/giggy-ai/giggy-examples/issues"
+  },
+  "keywords": [
+    "tanstack-ai",
+    "speech-to-text",
+    "transcription",
+    "giggy"
+  ]
+}

@@ -2,8 +2,8 @@
 
 | Ecosystem | Artifact | Status | External URL | Verification |
 | --- | --- | --- | --- | --- |
-| LiveKit | Native Giggy TTS and streaming WebSocket STT | PR open; not merged/released | https://github.com/livekit/agents/pull/7659 | Source includes native streaming, Silero endpointing, preparation and canonical result verification. Offline tests pass; room/device qualification is separate. |
-| Pipecat | Giggy-maintained TTS/live STT adapter | Published 0.3.1 WebSocket adapter with readiness/buffered-input fixes | https://github.com/giggy-ai/pipecat-giggy | Python 3.11+, Pipecat 1.12.0. Install `pipecat-giggy==0.3.1`; its merged PR 7 fixes are in the published wheel. Targeted correctness checks and native benchmark results remain distinct. Provider publication is separate from upstream inclusion. |
+| LiveKit | Existing TTS example and native Python TTS/live STT contribution | Native PR open and unmerged; package unreleased | [PR 7659](https://github.com/livekit/agents/pull/7659) | Verified November 3, 2026. The earlier failed retrieval did not establish absence. The native contribution passed 121 offline tests; acceptance, package release and room/device qualification remain separate. The Node TTS candidate is private local source and does not provide Node STT. |
+| Pipecat | Giggy-maintained TTS/live STT adapter | Published 0.3.3, registry checked November 3, 2026 | https://github.com/giggy-ai/pipecat-giggy | Python 3.11+, Pipecat 1.12.0. Install `pipecat-giggy==0.3.3`. Published-wheel/source inspection establishes the documented contract, not hardware or end-to-end qualification. Provider publication is separate from upstream inclusion. |
 | Vapi | Custom TTS documentation | Not submitted | — | No verified contribution channel or authorized Vapi test call. |
 
 Package/source status reviewed October 24, 2026; LiveKit PR remains open. No upstream acceptance is claimed. Follow the linked source/release instructions and distinguish offline tests, real API replay, live-room/call qualification and upstream acceptance. A CLA is a legal agreement for the human contributor to review and sign.
@@ -35,9 +35,9 @@ This text is prepared for maintainer review, not submitted. Recheck current cont
 
 ## Remaining distribution work
 
-- Pipecat: identify its current community integration listing process and supply the prepared description plus existing test evidence. Record an accepted URL only after maintainer confirmation.
+- Pipecat: preserve the existing [TTS](https://docs.pipecat.ai/api-reference/server/services/tts/giggy) and [STT](https://docs.pipecat.ai/api-reference/server/services/stt/giggy) catalog pages, verified November 3, 2026. They describe the separately installed community-maintained adapter; do not submit a duplicate listing or claim core-package inclusion.
 - LiveKit: continue PR 7659, which now includes native TTS and WebSocket STT. It remains unreleased. Offline protocol tests, real API replay, live-room/device qualification and upstream acceptance are separate evidence; do not claim a complete live-room pass.
-- n8n: use the existing node's TTS/voice-discovery capabilities and `examples/generate-voiceover.json`; it is not a recording-transcription node. Package 0.1.0 is published, while verified-node/Cloud acceptance is unconfirmed. Prepare its existing repository, package/version, installation instructions and production test evidence for the Creator Portal review. Do not claim verification before acceptance.
+- n8n: the [existing catalog entry](https://n8n.io/integrations/giggy/) explicitly identifies the node as verified on November 3, 2026 and advertises MP3 generation. Recorded STT Submit/Get source remains local and unreleased; existing verification does not establish released STT or runtime qualification. Preserve the existing entry and review any capability release separately.
 - Vapi: limit the listing proposal to the existing custom TTS webhook. Do not advertise Giggy as a native Vapi STT provider.
 
 ## Discovery rollout and measurement
@@ -49,3 +49,7 @@ Before promoting the LiveKit example for paid workloads, resolve or explicitly r
 Use the [existing discovery benchmark](../discovery/README.md) and existing analytics for baseline/post-publication comparisons. No new analytics schema, automated schedule, outreach or external submission is introduced by this documentation pass.
 
 No outreach, upstream PR submission, legal agreement, package release, runtime change or production deployment is included in this documentation update.
+
+## Vercel AI SDK provider — November 3, 2026
+
+Source is public in [vercel-ai-sdk](../vercel-ai-sdk/). Package @giggy-ai/vercel-ai-sdk-provider 0.1.0 was accepted by npm; verify registry availability before installing. It provides Batch MP3 speech and recorded WAV transcription, with six offline tests and compiled-package checks. Live provider qualification and Vercel catalog acceptance are separate; no live-microphone support is implied for this file-transcription adapter.

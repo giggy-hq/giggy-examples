@@ -1,0 +1,48 @@
+name: Publish LangChain loader
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e9a1eff9cb2db1782b5099c3250e30fd2894034
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test and build the approved release source
+        working-directory: langchain
+        env:
+          LANGSMITH_TRACING: "false"
+          LANGCHAIN_TRACING_V2: "false"
+        run: |
+          python -m pip install . pytest pytest-socket build==1.6.1 twine==6.2.0
+          python -m pytest
+          python -m build
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: langchain-giggy-distributions
+          path: langchain/dist/*
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: langchain-giggy-distributions
+          path: dist/
+      - name: Publish the tested LangChain distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

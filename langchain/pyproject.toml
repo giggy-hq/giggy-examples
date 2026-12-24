@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-giggy"
+version = "0.1.0"
+description = "Giggy Batch WAV transcription document loader for LangChain."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "ISC"
+authors = [{name = "Giggy"}]
+keywords = ["langchain", "giggy", "speech-to-text", "transcription", "document-loader"]
+dependencies = ["giggy>=0.2.1,<0.3", "langchain-core>=1.0,<2"]
+
+[project.urls]
+Documentation = "https://github.com/giggy-ai/giggy-examples/tree/main/langchain"
+Repository = "https://github.com/giggy-ai/giggy-examples"
+Issues = "https://github.com/giggy-ai/giggy-examples/issues"
+
+[tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
+packages = ["src/langchain_giggy"]
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--disable-socket"
