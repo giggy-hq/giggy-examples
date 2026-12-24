@@ -86,9 +86,9 @@ This directory remains the OpenAI-compatible TTS integration example. Do not inf
 
 ## Adding STT to the surrounding agent
 
-The TTS provider above accepts text; it does not accept microphone audio. For recorded audio, run the [Python STT walkthrough](../../python/basic-tts/README.md#transcribe-a-recording). For live audio, the [Python SDK microphone guide](https://github.com/giggy-ai/giggy-python#live-microphone-pcm-session) provides the existing Giggy PCM session contract.
+The TTS provider above accepts text; it does not accept microphone audio. For recorded audio, run the [Python STT walkthrough](../../python/basic-tts/README.md#transcribe-a-recording). For live audio, the [Python SDK microphone guide](https://github.com/giggy-hq/giggy-python#live-microphone-pcm-session) provides the existing Giggy PCM session contract.
 
-The production audit found that LiveKit's default retry policy can submit four synthesis attempts after a failure without an idempotency header. Review retry configuration before using this example for paid workloads; an ambiguous timeout is not proof the first generation stopped. The [Pipecat adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) is the existing Giggy live STT integration. See the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools) for other workflows.
+The production audit found that LiveKit's default retry policy can submit four synthesis attempts after a failure without an idempotency header. Review retry configuration before using this example for paid workloads; an ambiguous timeout is not proof the first generation stopped. The [Pipecat adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) is the existing Giggy live STT integration. See the [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools) for other workflows.
 
 The documented Giggy SDK and Pipecat workflows linked above provide live STT paths; neither automatically installs a Giggy STT provider into a LiveKit AgentSession. Keep application turn detection, interruption handling and room transport in your existing agent, and qualify any custom integration separately.
 

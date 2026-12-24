@@ -92,4 +92,4 @@ The program's waits are bounded by AbortSignals. A timeout/abort stops the clien
 
 To review an exported phone call, search the saved transcript for a specific phrase and confirm it against the recording. This is text matching, not speaker attribution or sentiment analysis. Giggy does not provide a telephone transport in this example. Your application's saved transcript has its own privacy and deletion obligations.
 
-See the [SDK method reference and migration guide](https://github.com/giggy-ai/giggy-js#transcription-method-reference).
+See the [SDK method reference and migration guide](https://github.com/giggy-hq/giggy-js#transcription-method-reference).

@@ -14,9 +14,9 @@ keywords = ["langchain", "giggy", "speech-to-text", "transcription", "document-l
 dependencies = ["giggy>=0.2.1,<0.3", "langchain-core>=1.0,<2"]
 
 [project.urls]
-Documentation = "https://github.com/giggy-ai/giggy-examples/tree/main/langchain"
-Repository = "https://github.com/giggy-ai/giggy-examples"
-Issues = "https://github.com/giggy-ai/giggy-examples/issues"
+Documentation = "https://github.com/giggy-hq/giggy-examples/tree/main/langchain"
+Repository = "https://github.com/giggy-hq/giggy-examples"
+Issues = "https://github.com/giggy-hq/giggy-examples/issues"
 
 [tool.hatch.build.targets.wheel]
 core-metadata-version = "2.4"

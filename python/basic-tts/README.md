@@ -40,4 +40,4 @@ The program logs the generation UUID, polls durable status with a bounded deadli
 
 For a call-recording review, read transcript.txt and search a known phrase. A phrase match does not identify the speaker, classify sentiment or establish that an action actually occurred. This workflow transcribes an exported recording; it does not provision a phone number or connect to a telephone provider.
 
-Troubleshooting: a 401/403 requires correcting the key/owning space; a 429 is a rejected admission; a timeout after a UUID requires reading that existing generation. An expired/deleted result cannot be recovered by polling. See the [SDK reference](https://github.com/giggy-ai/giggy-python#transcription-method-reference).
+Troubleshooting: a 401/403 requires correcting the key/owning space; a 429 is a rejected admission; a timeout after a UUID requires reading that existing generation. An expired/deleted result cannot be recovered by polling. See the [SDK reference](https://github.com/giggy-hq/giggy-python#transcription-method-reference).

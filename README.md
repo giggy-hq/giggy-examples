@@ -1,9 +1,9 @@
 # Giggy speech API examples
-[![Examples CI](https://github.com/giggy-ai/giggy-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-ai/giggy-examples/actions/workflows/ci.yml)
+[![Examples CI](https://github.com/giggy-hq/giggy-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-hq/giggy-examples/actions/workflows/ci.yml)
 
 Runnable Python and JavaScript examples for Giggy speech-to-text and text-to-speech APIs, with recording transcription, uploaded-WAV transcript Streaming, short live PCM sessions, and TTS integrations for LiveKit, Pipecat, Vapi, MCP and OpenAI-compatible clients.
 
-Choose [recording transcription](#first-recorded-transcript), [uploaded-WAV provisional text](#stt-recipes-using-the-current-transcript-contract), or [framework STT guidance](#stt-in-voice-agent-frameworks). Full live microphone and PCM replay examples are linked from the SDK READMEs. The [Pipecat adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) supplies live STT; existing LiveKit and Vapi examples here cover TTS. Compatibility does not establish a native provider listing.
+Choose [recording transcription](#first-recorded-transcript), [uploaded-WAV provisional text](#stt-recipes-using-the-current-transcript-contract), or [framework STT guidance](#stt-in-voice-agent-frameworks). Full live microphone and PCM replay examples are linked from the SDK READMEs. The [Pipecat adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) supplies live STT; existing LiveKit and Vapi examples here cover TTS. Compatibility does not establish a native provider listing.
 
 This repository contains small, runnable Giggy TTS examples for:
 
@@ -25,9 +25,9 @@ For speech-to-text, use the published [Python SDK 0.2.1](https://pypi.org/projec
 | Transcribe a WAV in Python | [Recording walkthrough](python/basic-tts/README.md#transcribe-a-recording) | Python 3.10+, giggy 0.2.0; final transcript text. |
 | Transcribe a WAV in Node.js | [Recording walkthrough](node/basic-tts/README.md#transcribe-a-recording) | Node.js 22+, SDK 0.2.0; final transcript text. |
 | Stream generated speech | [Node TTS walkthrough](node/streaming-tts/README.md) | Follow the example's setup and paid Streaming limits. |
-| Integrate live STT into Pipecat | [Giggy Pipecat adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) | Python 3.11+, adapter 0.3.3, Pipecat 1.12.0; application-owned transport/VAD. |
-| Generate a voiceover in n8n | [Existing workflow](https://github.com/giggy-ai/n8n-nodes-giggy#example-workflow) | Self-hosted n8n; TTS and voice discovery, not STT. Cloud verification is separate. |
-| Give a coding assistant speech tools | [MCP and skill setup](https://github.com/giggy-ai/giggy-mcp#install-for-ai-coding-agents) | User-supplied API key; TTS and recorded STT, not live microphone transport. |
+| Integrate live STT into Pipecat | [Giggy Pipecat adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) | Python 3.11+, adapter 0.3.3, Pipecat 1.12.0; application-owned transport/VAD. |
+| Generate a voiceover in n8n | [Existing workflow](https://github.com/giggy-hq/n8n-nodes-giggy#example-workflow) | Self-hosted n8n; TTS and voice discovery, not STT. Cloud verification is separate. |
+| Give a coding assistant speech tools | [MCP and skill setup](https://github.com/giggy-hq/giggy-mcp#install-for-ai-coding-agents) | User-supplied API key; TTS and recorded STT, not live microphone transport. |
 
 The [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools) also links the API reference, TTS Postman requests and Academy course. Native provider approval and physical microphone/room/call qualification are separate from these examples.
 
@@ -43,7 +43,7 @@ giggy = Giggy(api_key=os.environ["GIGGY_API_KEY"])
 print(giggy.transcriptions.transcribe("recording.wav", mode="batch")["text"])
 ```
 
-The SDK submits once, checks durable status, and fetches the signed transcript. Batch is the lowest-cost mode; for higher queue priority, use `mode="fast"`. Both use credits. For provisional text from an uploaded recording, the SDKs offer `transcriptions.stream()`: every `transcript_chunk` replaces the previous preview. Live microphone capture uses the [separate PCM session contract](https://giggy.ai/docs/speech-api#api-stt-streaming). The current framework examples below cover TTS; the [Pipecat Giggy adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) is the existing STT integration.
+The SDK submits once, checks durable status, and fetches the signed transcript. Batch is the lowest-cost mode; for higher queue priority, use `mode="fast"`. Both use credits. For provisional text from an uploaded recording, the SDKs offer `transcriptions.stream()`: every `transcript_chunk` replaces the previous preview. Live microphone capture uses the [separate PCM session contract](https://giggy.ai/docs/speech-api#api-stt-streaming). The current framework examples below cover TTS; the [Pipecat Giggy adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) is the existing STT integration.
 
 ## Prepare audio for STT
 
@@ -81,16 +81,16 @@ text = Giggy(api_key=os.environ["GIGGY_API_KEY"]).transcriptions.transcribe("rec
 print("Follow up" if "cancel my subscription" in text.casefold() else "No phrase match")
 ```
 
-**Preview a short recording before its final transcript is ready:** use the [Python](https://github.com/giggy-ai/giggy-python#stream-transcript-revisions-from-an-uploaded-wav) or [Node.js](https://github.com/giggy-ai/giggy-js#stream-transcript-revisions-from-an-uploaded-wav) Streaming example. Replace each provisional `transcript_chunk` with the next one, then verify the canonical result through the generation UUID. Streaming is paid.
+**Preview a short recording before its final transcript is ready:** use the [Python](https://github.com/giggy-hq/giggy-python#stream-transcript-revisions-from-an-uploaded-wav) or [Node.js](https://github.com/giggy-hq/giggy-js#stream-transcript-revisions-from-an-uploaded-wav) Streaming example. Replace each provisional `transcript_chunk` with the next one, then verify the canonical result through the generation UUID. Streaming is paid.
 
 ## Developer resources
 
 - Documentation: https://giggy.ai/docs/speech-api
 - OpenAPI 3.1: https://api.giggy.ai/v1/openapi.json
-- Official JavaScript/TypeScript SDK: https://github.com/giggy-ai/giggy-js
+- Official JavaScript/TypeScript SDK: https://github.com/giggy-hq/giggy-js
 - MCP endpoint: https://giggy.ai/mcp
 - Pricing: https://giggy.ai/pricing
-- MCP setup repository: https://github.com/giggy-ai/giggy-mcp
+- MCP setup repository: https://github.com/giggy-hq/giggy-mcp
 - [Postman API Collection](postman/Giggy-Speech-API.postman_collection.json) — [Public Postman workspace](https://www.postman.com/giggy-ai/giggy-speech-api/overview)
 - [Batch TTS with Python](python/basic-tts/README.md)
 - [Giggy vs ElevenLabs TTS Comparison](tutorials/02-giggy-vs-elevenlabs/README.md)
@@ -327,7 +327,7 @@ mcp/README.md
 and the dedicated repository:
 
 ```text
-https://github.com/giggy-ai/giggy-mcp
+https://github.com/giggy-hq/giggy-mcp
 ```
 
 ## Pricing modes
@@ -359,7 +359,7 @@ Start with the complete [Python recording walkthrough](python/basic-tts/README.m
 | Archived meeting or phone call | Run the recording walkthrough on a locally converted WAV | Export authorized media, keep its UUID, protect the saved transcript; no speaker attribution or timestamps |
 | Live captions | Use the Python microphone or Node PCM replay example in the SDK README | Read WebSocket events concurrently with binary PCM frames; replace provisional text and finish each input explicitly |
 | LiveKit voice agent | Existing TTS example plus the [native Giggy STT source PR](https://github.com/livekit/agents/pull/7659) | Keep API keys on the agent server; use the source plugin's streaming STT and Silero endpointing; map cumulative transcript revisions; manage application VAD, turns, interruption and audio playback in the agent |
-| Pipecat voice agent | Existing [Giggy STT adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) plus the TTS example here | Follow that adapter's pinned requirements and readiness/frame contract; use its documented duration limits |
+| Pipecat voice agent | Existing [Giggy STT adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) plus the TTS example here | Follow that adapter's pinned requirements and readiness/frame contract; use its documented duration limits |
 | Vapi phone agent | Existing custom TTS configuration; export completed call recordings for the recording walkthrough | Choose a supported Vapi transcriber separately. The custom TTS webhook does not make Giggy a native Vapi STT provider |
 
 Live STT defaults to `wss://api.giggy.ai/v1/audio/transcriptions`: authenticate in upgrade headers, send JSON `start`, wait for `generation_created` and `ready`, then send binary mono LINEAR16 at 8 or 16 kHz. Send JSON `stop` after the real tail and validate `input_complete`, fenced final text and the canonical saved result. There are no per-frame HTTPS requests. Raw sessions use server endpointing by default; `options.endpointing="external"` leaves boundaries to the application. Framework source adapters use external endpointing, 16 kHz PCM and 0.5–30 second utterances. Never reconnect or replay ambiguous input automatically. Long conversations need explicit application turn boundaries; this guide does not present a reconnection or automatic retry rail.
@@ -389,7 +389,7 @@ Provider contribution status and links are tracked in [upstream-submissions.md](
 | Partner | Current integration | Release status |
 | --- | --- | --- |
 | LiveKit | [Native Giggy TTS and WebSocket STT](https://github.com/livekit/agents/pull/7659); install the PR source for streaming STT | Open upstream PR; not a released plugin |
-| Pipecat | [Giggy-maintained TTS and WebSocket STT](https://github.com/giggy-ai/pipecat-giggy#speech-to-text); install pipecat-giggy==0.3.3 | Released 0.3.3; earlier 0.2.0 retains its previous transport |
+| Pipecat | [Giggy-maintained TTS and WebSocket STT](https://github.com/giggy-hq/pipecat-giggy#speech-to-text); install pipecat-giggy==0.3.3 | Released 0.3.3; earlier 0.2.0 retains its previous transport |
 | Jambonz | Custom STT WebSocket URL `wss://api.giggy.ai/v1/audio/transcriptions`, Bearer upgrade header, mono LINEAR16 at 8/16 kHz; standard start/binary audio/stop | Server supports Jambonz callSid metadata; protocol replay verified, partner live-call qualification not claimed |
 
 New integrations use `https://api.giggy.ai/v1`; legacy `https://giggy.ai/v1` remains supported. Both enter the canonical authorization, admission, worker and billing rails. LiveKit and Pipecat can use the existing `prepare` control with external endpointing to overlap decoding and endpoint confirmation; this does not drop audio or change billing. See each adapter's source README for limits and lifecycle handling. Completed recordings retain the separate HTTPS upload/status/result contract.
