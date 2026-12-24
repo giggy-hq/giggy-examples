@@ -7,7 +7,7 @@ Transcribe a WAV recording into a LangChain `Document` with `GiggyDocumentLoader
 Use Python 3.10 or later and Git. Install from this public source repository:
 
 ```bash
-python -m pip install "git+https://github.com/giggy-ai/giggy-examples.git#subdirectory=langchain"
+python -m pip install "git+https://github.com/giggy-hq/giggy-examples.git#subdirectory=langchain"
 ```
 
 ## Transcribe a recording
@@ -61,4 +61,4 @@ python -m twine check dist/*
 
 Tests use synthetic audio, mock transport and blocked sockets. They do not use an API key or run real inference. The README example is executed against the real SDK with transport mocked at its connection boundary.
 
-Source: [giggy-examples/langchain](https://github.com/giggy-ai/giggy-examples/tree/main/langchain). The package is a community integration; LangChain catalog acceptance is separate from package publication.
+Source: [giggy-examples/langchain](https://github.com/giggy-hq/giggy-examples/tree/main/langchain). The package is a community integration; LangChain catalog acceptance is separate from package publication.

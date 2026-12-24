@@ -20,12 +20,12 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/giggy-ai/giggy-examples.git",
+    "url": "git+https://github.com/giggy-hq/giggy-examples.git",
     "directory": "vercel-ai-sdk"
   },
   "homepage": "https://giggy.ai/docs/speech-api",
   "bugs": {
-    "url": "https://github.com/giggy-ai/giggy-examples/issues"
+    "url": "https://github.com/giggy-hq/giggy-examples/issues"
   },
   "publishConfig": {
     "access": "public"

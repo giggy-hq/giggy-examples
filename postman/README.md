@@ -8,4 +8,4 @@ For recorded transcription select `sample-recording.wav` in the binary body of *
 
 HTTP 202 is admission, not completion. Keep API keys and signed result URLs private. The signed download request intentionally has no API-key header. Batch recordings must be 0.5 seconds–12 hours.
 
-The separate [public MCP collection](https://www.postman.com/giggy-ai/giggy-speech-api/collection/6ace9f50d5652f476d274389) connects to `https://giggy.ai/mcp` with your own Bearer API key. It documents `list_voices`, `list_my_voices`, `generate_speech`, `transcribe_audio`, and `get_speech_generation`. See [Giggy MCP setup](https://github.com/giggy-ai/giggy-mcp). MCP handles completed recordings, not live microphone frames.
+The separate [public MCP collection](https://www.postman.com/giggy-ai/giggy-speech-api/collection/6ace9f50d5652f476d274389) connects to `https://giggy.ai/mcp` with your own Bearer API key. It documents `list_voices`, `list_my_voices`, `generate_speech`, `transcribe_audio`, and `get_speech_generation`. See [Giggy MCP setup](https://github.com/giggy-hq/giggy-mcp). MCP handles completed recordings, not live microphone frames.

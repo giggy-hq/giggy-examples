@@ -132,7 +132,7 @@ python live_smoke.py
 
 ## Pairing with Giggy STT
 
-For file transcription, use the [Python STT walkthrough](../../python/basic-tts/README.md#transcribe-a-recording). The separately maintained [Giggy Pipecat STT adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) documents its install requirements and integration with the pipeline's STT position.
+For file transcription, use the [Python STT walkthrough](../../python/basic-tts/README.md#transcribe-a-recording). The separately maintained [Giggy Pipecat STT adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) documents its install requirements and integration with the pipeline's STT position.
 
 Keep the key on the pipeline server. The released `0.3.0` adapter uses one authenticated WebSocket for live STT, real binary PCM16 at 16 kHz, external endpointing and canonical decode preparation; TTS output remains 24 kHz. Install version 0.3.0 for this transport; 0.2.0 retains its earlier transport. Use the documented `GiggySTTService` with upstream Pipecat VAD, or `GiggyExternalSTTService` for explicit boundaries. Source adapters validate final input, identity and saved artifacts without automatic replay. Each utterance is 0.5–30 seconds. Drain the lifecycle and handle errors from durable verification even after final text arrives.
 

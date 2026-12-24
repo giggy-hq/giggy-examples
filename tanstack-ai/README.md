@@ -49,4 +49,4 @@ Adapter logger calls contain only operation metadata. TanStack itself emits acti
 
 Tests cover the actual TanStack activity call, accepted representations, WAV/options validation, terminal states, identity, signed artifact access, cancellation, deadlines and no replay. Package checks verify compiled exports, types and license. These are offline checks; no production speech inference, performance guarantee or platform acceptance is claimed.
 
-[Existing API documentation](https://giggy.ai/docs/speech-api) · [Official JavaScript SDK](https://github.com/giggy-ai/giggy-js)
+[Existing API documentation](https://giggy.ai/docs/speech-api) · [Official JavaScript SDK](https://github.com/giggy-hq/giggy-js)
