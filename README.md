@@ -33,7 +33,7 @@ The [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools)
 
 ## First recorded transcript
 
-Prepare signed PCM16 mono 16 kHz WAV, 0.5 seconds–25 minutes for free Batch. Run `python -m pip install giggy==0.2.0`, set `GIGGY_API_KEY`, and run this from your application directory:
+Prepare signed PCM16 mono 16 kHz WAV, 0.5 seconds–12 hours. Run `python -m pip install giggy==0.2.0`, set `GIGGY_API_KEY`, and run this from your application directory:
 
 ```python
 import os
@@ -43,7 +43,7 @@ giggy = Giggy(api_key=os.environ["GIGGY_API_KEY"])
 print(giggy.transcriptions.transcribe("recording.wav", mode="batch")["text"])
 ```
 
-The SDK submits once, checks durable status, and fetches the signed transcript. For a longer paid recording, use `mode="fast"`. For provisional text from an uploaded recording, the SDKs offer `transcriptions.stream()`: every `transcript_chunk` replaces the previous preview. Live microphone capture uses the [separate PCM session contract](https://giggy.ai/docs/speech-api#api-stt-streaming). The current framework examples below cover TTS; the [Pipecat Giggy adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) is the existing STT integration.
+The SDK submits once, checks durable status, and fetches the signed transcript. Batch is the lowest-cost mode; for higher queue priority, use `mode="fast"`. Both use credits. For provisional text from an uploaded recording, the SDKs offer `transcriptions.stream()`: every `transcript_chunk` replaces the previous preview. Live microphone capture uses the [separate PCM session contract](https://giggy.ai/docs/speech-api#api-stt-streaming). The current framework examples below cover TTS; the [Pipecat Giggy adapter](https://github.com/giggy-ai/pipecat-giggy#speech-to-text) is the existing STT integration.
 
 ## Prepare audio for STT
 
@@ -54,13 +54,13 @@ ffmpeg -i input.mp3 -ac 1 -ar 16000 -c:a pcm_s16le recording.wav
 ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 recording.wav
 ```
 
-Verify `pcm_s16le`, `16000`, and `1`. Renaming an MP3 to `.wav` does not convert it. Choose Batch for recordings from 0.5 seconds through 25 minutes; use paid Fast for longer recordings. The SDKs accept local WAV paths on this API; they do not accept a remote URL or silently transcode another format.
+Verify `pcm_s16le`, `16000`, and `1`. Renaming an MP3 to `.wav` does not convert it. Batch and Fast both accept 0.5 seconds through 12 hours; choose Batch for the lowest cost or Fast for higher queue priority. The SDKs accept local WAV paths on this API; they do not accept a remote URL or silently transcode another format.
 
 ## STT recipes using the current transcript contract
 
 These examples use only the existing transcript text. They do not imply speaker identification, word timestamps, summaries, or sentiment analysis.
 
-**Archive a long recording as searchable text:** after converting to `recording.wav`, run this Python code with an API key. Fast is paid.
+**Archive a long recording as searchable text:** after converting to `recording.wav`, run this Python code with an API key. It uses Fast, which costs slightly more credits than Batch.
 
 ```python
 import os
@@ -92,7 +92,7 @@ print("Follow up" if "cancel my subscription" in text.casefold() else "No phrase
 - Pricing: https://giggy.ai/pricing
 - MCP setup repository: https://github.com/giggy-ai/giggy-mcp
 - [Postman API Collection](postman/Giggy-Speech-API.postman_collection.json) — [Public Postman workspace](https://www.postman.com/giggy-ai/giggy-speech-api/overview)
-- [Free Batch TTS with Python](python/basic-tts/README.md)
+- [Batch TTS with Python](python/basic-tts/README.md)
 - [Giggy vs ElevenLabs TTS Comparison](tutorials/02-giggy-vs-elevenlabs/README.md)
 
 ## Quick start
@@ -219,7 +219,7 @@ The example writes:
 node/basic-tts/speech.mp3
 ```
 
-Batch TTS uses Giggy's zero-credit Batch mode.
+This example uses Batch, Giggy's lowest-cost mode. It uses credits.
 
 ## Node.js: Streaming TTS
 
@@ -340,7 +340,7 @@ fast
 streaming
 ```
 
-Batch generation uses zero credits.
+Batch generation uses credits at the lowest rate.
 
 Fast, Streaming, OpenAI-compatible, Vapi, and other realtime compatibility paths use the applicable paid speech mode described in Giggy's current documentation.
 
@@ -370,7 +370,7 @@ For an end-to-end STT → LLM → TTS example, the existing [Giggy voice-agent r
 
 For TTS, keep the OpenAI speech client, use `https://api.giggy.ai/v1` as its base URL and your Giggy API key, set `model` to `giggyspeech`, and use a Giggy voice UUID. Choose a supported output format and disable automatic synthesis retries. Follow the existing [OpenAI-compatible Node example](node/openai-compatible/).
 
-For STT, replace `audio.transcriptions.create(...)` with the Python or JavaScript `transcriptions.transcribe` call above. Convert the recording locally to PCM16 mono 16 kHz WAV and consume the SDK's final text. Changing the OpenAI base URL alone is insufficient: Giggy accepts raw WAV authenticated by `xi-api-key`, rather than OpenAI multipart input, and its raw Batch/Fast request returns asynchronous admission. SDK defaults are free Batch; raw REST defaults to paid Fast. The existing SDK performs submission, durable status reconciliation and final artifact retrieval. Unsupported speaker-analysis and timestamp fields must be removed.
+For STT, replace `audio.transcriptions.create(...)` with the Python or JavaScript `transcriptions.transcribe` call above. Convert the recording locally to PCM16 mono 16 kHz WAV and consume the SDK's final text. Changing the OpenAI base URL alone is insufficient: Giggy accepts raw WAV authenticated by `xi-api-key`, rather than OpenAI multipart input, and its raw Batch/Fast request returns asynchronous admission. SDK defaults are Batch, the lowest-cost mode; raw REST defaults to Fast. Both use credits. The existing SDK performs submission, durable status reconciliation and final artifact retrieval. Unsupported speaker-analysis and timestamp fields must be removed.
 
 ### Migrating an AssemblyAI recording workflow
 

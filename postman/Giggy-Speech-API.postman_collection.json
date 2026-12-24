@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Giggy Speech API",
-    "description": "# Giggy Speech API — text-to-speech and recorded transcription\n\nBuild voiceovers, spoken notifications, and transcription workflows. Free Batch TTS returns completed MP3 audio; free Batch STT accepts recordings from 0.5 seconds through 25 minutes. Both are queued. Fast TTS is explicitly paid.\n\n## Generate your first audio\n1. Create your own API key at https://giggy.ai. Fork this collection and set `GIGGY_API_KEY` in a private environment. Never publish the key.\n2. Send **Find English voices**. On success its script selects the first returned `voice_id` into the collection's `voiceId` variable. You can choose another returned ID yourself.\n3. Edit `sampleText`, then send **Free Batch TTS**. Check HTTP 200 and `audio/mpeg`; use Send and Download or Save Response to save `speech.mp3`. Queued requests may take up to 600 seconds.\n4. **Fast TTS (Paid)** uses credits and higher queue priority. It is optional; do not run the whole collection unless you intend paid usage.\n\n## Transcribe a recording\n1. Download `sample-recording.wav` from https://github.com/giggy-ai/giggy-examples/tree/main/postman or supply your own authorized WAV (PCM16 LE, mono, 16 kHz, 0.5–60 seconds for Batch).\n2. Open **Transcribe recording — Free Batch** → Body → binary and select the local WAV. Use the Desktop Agent if your browser agent cannot upload files.\n3. HTTP 202 is admission, not a completed transcript. The script stores `generationUuid` from the response.\n4. Send **Check transcript status** until completed. Its script stores the signed `transcriptUrl`. On failure, inspect the error; do not resubmit while queued or processing.\n5. Send **Download completed transcript** only after completion. This request has no API-key header because the signed URL is the authorization. Treat the URL as private; do not share your environment or results.\n\nRecorded STT is distinct from live microphone transcription. Batch is free but subject to queues, request-size limits, and rate limits. Fast and Streaming have separate pricing. Error responses are JSON; do not save them as audio. STT does not provide speaker diarization, word timestamps, sentiment, or PII redaction.\n\n## Agent workflows\nUse the separate [**Giggy Speech MCP**](https://www.postman.com/giggy-ai/giggy-speech-api/collection/6ace9f50d5652f476d274389) collection to connect to the existing remote Streamable HTTP endpoint `https://giggy.ai/mcp`. Authenticate with your own key using `Authorization: Bearer`.\n\n## Developer resources\n- [Speech API docs](https://giggy.ai/docs/speech-api)\n- [OpenAPI specification](https://api.giggy.ai/v1/openapi.json)\n- [Free Batch Python tutorial](https://github.com/giggy-ai/giggy-examples/tree/main/python/basic-tts)\n- [Giggy MCP setup](https://github.com/giggy-ai/giggy-mcp)\n- [Python SDK](https://github.com/giggy-ai/giggy-python)\n- [JavaScript SDK](https://github.com/giggy-ai/giggy-js)\n",
+    "description": "# Giggy Speech API: text-to-speech and recorded transcription\n\nBuild voiceovers, spoken notifications, and transcription workflows. Batch TTS returns completed MP3 audio; Batch STT accepts recordings from 0.5 seconds through 12 hours. Both are queued and use credits at the lowest rate. Fast TTS costs more and has higher queue priority.\n\n## Generate your first audio\n1. Create your own API key at https://giggy.ai. Fork this collection and set `GIGGY_API_KEY` in a private environment. Never publish the key.\n2. Send **Find English voices**. On success its script selects the first returned `voice_id` into the collection's `voiceId` variable. You can choose another returned ID yourself.\n3. Edit `sampleText`, then send **Batch TTS (Lowest cost)**. Check HTTP 200 and `audio/mpeg`; use Send and Download or Save Response to save `speech.mp3`. Queued requests may take up to 600 seconds.\n4. **Fast TTS (Priority)** uses credits and higher queue priority. It is optional; do not run the whole collection unless you intend paid usage.\n\n## Transcribe a recording\n1. Download `sample-recording.wav` from https://github.com/giggy-ai/giggy-examples/tree/main/postman or supply your own authorized WAV (PCM16 LE, mono, 16 kHz, 0.5 seconds–12 hours).\n2. Open **Transcribe recording (Batch)** → Body → binary and select the local WAV. Use the Desktop Agent if your browser agent cannot upload files.\n3. HTTP 202 is admission, not a completed transcript. The script stores `generationUuid` from the response.\n4. Send **Check transcript status** until completed. Its script stores the signed `transcriptUrl`. On failure, inspect the error; do not resubmit while queued or processing.\n5. Send **Download completed transcript** only after completion. This request has no API-key header because the signed URL is the authorization. Treat the URL as private; do not share your environment or results.\n\nRecorded STT is distinct from live microphone transcription. Batch uses credits at the lowest rate and is subject to queues, request-size limits, and rate limits. Fast and Streaming have separate pricing. Error responses are JSON; do not save them as audio. STT does not provide speaker diarization, word timestamps, sentiment, or PII redaction.\n\n## Agent workflows\nUse the separate [**Giggy Speech MCP**](https://www.postman.com/giggy-ai/giggy-speech-api/collection/6ace9f50d5652f476d274389) collection to connect to the existing remote Streamable HTTP endpoint `https://giggy.ai/mcp`. Authenticate with your own key using `Authorization: Bearer`.\n\n## Developer resources\n- [Speech API docs](https://giggy.ai/docs/speech-api)\n- [OpenAPI specification](https://api.giggy.ai/v1/openapi.json)\n- [Batch Python tutorial](https://github.com/giggy-ai/giggy-examples/tree/main/python/basic-tts)\n- [Giggy MCP setup](https://github.com/giggy-ai/giggy-mcp)\n- [Python SDK](https://github.com/giggy-ai/giggy-python)\n- [JavaScript SDK](https://github.com/giggy-ai/giggy-js)\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_postman_id": "166dd06f-c487-4f47-a638-223665b5e51a"
   },
@@ -46,7 +46,7 @@
       "response": []
     },
     {
-      "name": "Free Batch TTS",
+      "name": "Batch TTS (Lowest cost)",
       "request": {
         "url": "{{baseUrl}}/v1/text-to-speech",
         "method": "POST",
@@ -65,7 +65,7 @@
             "key": "Content-Type"
           }
         ],
-        "description": "Batch is free but queued and subject to request-size and rate limits. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for completed audio/mpeg; no polling is required. Use Send and Download (or Save Response to a file) and save the response as speech.mp3. Check for HTTP 200 and audio/mpeg before saving; errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
+        "description": "Batch uses credits at the lowest rate. It is queued and subject to request-size and rate limits. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for completed audio/mpeg; no polling is required. Use Send and Download (or Save Response to a file) and save the response as speech.mp3. Check for HTTP 200 and audio/mpeg before saving; errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
       },
       "response": [],
       "event": [
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "name": "Fast TTS (Paid)",
+      "name": "Fast TTS (Priority)",
       "request": {
         "url": "{{baseUrl}}/v1/text-to-speech",
         "method": "POST",
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "name": "Transcribe recording — Free Batch",
+      "name": "Transcribe recording (Batch)",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/v1/audio/transcriptions?mode=batch&language=English",
@@ -132,7 +132,7 @@
           "mode": "file",
           "file": {}
         },
-        "description": "Select sample-recording.wav or your own authorized WAV in Body → binary. PCM16 LE mono 16 kHz, 0.5 seconds–25 minutes. Batch uses zero credits. HTTP 202 only admits the recording; then use Check transcript status. Do not resubmit while queued or processing. Remove language for automatic detection."
+        "description": "Select sample-recording.wav or your own authorized WAV in Body → binary. PCM16 LE mono 16 kHz, 0.5 seconds–12 hours. Batch uses credits at the lowest rate. HTTP 202 only admits the recording; then use Check transcript status. Do not resubmit while queued or processing. Remove language for automatic detection."
       },
       "event": [
         {
