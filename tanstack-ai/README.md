@@ -2,7 +2,7 @@
 
 Giggy-maintained recording transcription adapter for `@tanstack/ai` 1.0.1 and Node.js 22 or newer. Offline tests exercise the real TanStack activity. Hosted speech qualification and acceptance into the TanStack catalog are separate.
 
-The adapter submits an existing recording once to Giggy's free queued Batch mode, polls the same generation and retrieves its final transcript. It uses the public speech API directly and does not alter the Giggy SDK or website.
+The adapter submits an existing recording once to Giggy's queued Batch mode, the lowest-cost mode (it uses credits), polls the same generation and retrieves its final transcript. It uses the public speech API directly and does not alter the Giggy SDK or website.
 
 ## Install
 
@@ -31,7 +31,7 @@ Running that example submits a real Batch operation. The automated tests use moc
 
 ## Input and output
 
-- Input is an existing PCM16 mono 16 kHz WAV recording, 0.5 seconds–25 minutes, supplied as a `File`, `Blob`, `ArrayBuffer` or base64 string. Convert other media locally first. Paths, URLs and data URLs are rejected; the adapter does not fetch or convert media.
+- Input is an existing PCM16 mono 16 kHz WAV recording, 0.5 seconds–12 hours, supplied as a `File`, `Blob`, `ArrayBuffer` or base64 string. The whole recording is held in memory (about 1.4 GB for 12 hours), so use a `File` or `Blob` rather than base64 for long ones. Convert other media locally first. Paths, URLs and data URLs are rejected; the adapter does not fetch or convert media.
 - Optional `language` is forwarded to Giggy. Omit it for automatic detection. `modelOptions.clientRequestId` accepts an explicit UUID for reconciliation; it does not authorize retries. Other model options and prompts are rejected before admission. `responseFormat` can be omitted or `json`; subtitle and alternate formats are unsupported.
 - `result.id` is the admitted generation UUID. `result.model` is the actual model reported by the final artifact. Missing required model metadata fails explicitly; the adapter does not substitute its `giggyspeech-stt` integration identifier for an observed model name.
 - Duration is returned in seconds only when the artifact provides valid `audio_duration_ms`. Language is returned only for an unambiguous single entry in `languages`. Word timings, segments, speakers and usage counts are omitted.
@@ -39,7 +39,7 @@ Running that example submits a real Batch operation. The automated tests use moc
 
 ## Failure and privacy behavior
 
-The adapter forwards TanStack's per-request `abortSignal`, limits total work with `timeoutMs` (default 30 minutes), and polls at `pollIntervalMs` (default 2.5 seconds). Caller cancellation or timeout stops local HTTP work; it does not claim to cancel or refund an already admitted Batch operation. Inspect the generation before resubmitting after an ambiguous failure.
+The adapter forwards TanStack's per-request `abortSignal`, limits total work with `timeoutMs` (default 30 minutes, maximum 12 hours; raise it for long recordings), and polls at `pollIntervalMs` (default 2.5 seconds). Caller cancellation or timeout stops local HTTP work; it does not claim to cancel or refund an already admitted Batch operation. Inspect the generation before resubmitting after an ambiguous failure.
 
 Failed, cancelled and admission-failed generations stop immediately. Unknown states, changed generation identity, unavailable artifacts and missing required fields fail explicitly. No upload or failed request is automatically retried. HTTP redirects are refused. Signed transcript downloads omit authentication headers and cookies. There is no new hosting service or persistent audio file.
 

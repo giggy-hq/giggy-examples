@@ -1,6 +1,6 @@
 # Giggy document loader for LangChain
 
-Transcribe a WAV recording into a LangChain `Document` with `GiggyDocumentLoader`. Giggy maintains this integration, which uses the existing Python SDK in free queued Batch mode.
+Transcribe a WAV recording into a LangChain `Document` with `GiggyDocumentLoader`. Giggy maintains this integration, which uses the existing Python SDK in queued Batch mode, the lowest-cost mode. It uses credits.
 
 ## Install
 
@@ -12,7 +12,7 @@ python -m pip install "git+https://github.com/giggy-ai/giggy-examples.git#subdir
 
 ## Transcribe a recording
 
-Create an API key through the [Giggy speech API documentation](https://giggy.ai/docs/speech-api). Set `GIGGY_API_KEY` in your server environment. Prepare a PCM16 mono 16 kHz WAV file named `recording.wav`, from 0.5 seconds through 25 minutes.
+Create an API key through the [Giggy speech API documentation](https://giggy.ai/docs/speech-api). Set `GIGGY_API_KEY` in your server environment. Prepare a PCM16 mono 16 kHz WAV file named `recording.wav`, from 0.5 seconds through 12 hours.
 
 ```python
 import os
@@ -35,7 +35,7 @@ finally:
 - Input is a local supported WAV file. The loader validates its format, duration and declared audio data before submission.
 - Each loader iteration submits once in explicit `batch` mode. Calling `load()` again starts another transcription.
 - The SDK polls the admitted generation and retrieves its transcript after durable completion. API errors and terminal failures propagate.
-- `timeout` defaults to 1800 seconds. `poll_interval` defaults to 2.5 seconds. Both must be finite and positive. An optional `language` passes to the SDK.
+- `timeout` defaults to 1800 seconds; raise it for long recordings. `poll_interval` defaults to 2.5 seconds. Both must be finite and positive. An optional `language` passes to the SDK.
 - The document preserves the exact transcript text, including empty text. Its metadata is empty; credentials, signed result URLs and local paths are omitted.
 
 ## Async and live input

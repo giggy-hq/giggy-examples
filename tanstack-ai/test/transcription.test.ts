@@ -5,13 +5,13 @@ import { createGiggyTranscription } from '../src/transcription.js';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 const KEY = 'offline-fixture-key';
-function wav(): ArrayBuffer {
-  const buffer = new ArrayBuffer(16044), bytes = new Uint8Array(buffer), view = new DataView(buffer);
+function wav(dataSize = 16000): ArrayBuffer {
+  const buffer = new ArrayBuffer(44 + dataSize), bytes = new Uint8Array(buffer), view = new DataView(buffer);
   bytes.set(new TextEncoder().encode('RIFF'), 0); view.setUint32(4, bytes.length - 8, true);
   bytes.set(new TextEncoder().encode('WAVEfmt '), 8); view.setUint32(16, 16, true);
   view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, 16000, true);
   view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-  bytes.set(new TextEncoder().encode('data'), 36); view.setUint32(40, 16000, true);
+  bytes.set(new TextEncoder().encode('data'), 36); view.setUint32(40, dataSize, true);
   return buffer;
 }
 type Options = Parameters<ReturnType<typeof createGiggyTranscription>['transcribe']>[0];
@@ -74,6 +74,17 @@ test('all terminal states stop after one upload and one lookup without reading a
     const f = fixture({ status });
     await assert.rejects(createGiggyTranscription({ apiKey: KEY, fetch: f.fetch }).transcribe(options()), new RegExp('ended with status ' + status));
     assert.equal(f.calls.length, 2);
+  }
+});
+
+test('enforces the 0.5 second and 12 hour recording limits', async () => {
+  const accepted = fixture();
+  await createGiggyTranscription({ apiKey: KEY, fetch: accepted.fetch }).transcribe(options({ audio: wav(48000002) }));
+  assert.equal(accepted.calls.length, 3);
+  for (const size of [15998, 1382400002]) {
+    const rejected = fixture();
+    await assert.rejects(createGiggyTranscription({ apiKey: KEY, fetch: rejected.fetch }).transcribe(options({ audio: wav(size) })), /0\.5 seconds–12 hours/);
+    assert.equal(rejected.calls.length, 0);
   }
 });
 
@@ -153,6 +164,8 @@ test('rejects signed result redirects, credentials and malformed admission metad
 test('configuration errors fail synchronously', () => {
   assert.throws(() => createGiggyTranscription({ apiKey: '' }), /apiKey/);
   assert.throws(() => createGiggyTranscription({ apiKey: KEY, timeoutMs: 0 }), /timeoutMs/);
+  assert.doesNotThrow(() => createGiggyTranscription({ apiKey: KEY, timeoutMs: 43200000 }));
+  assert.throws(() => createGiggyTranscription({ apiKey: KEY, timeoutMs: 43200001 }), /timeoutMs/);
   assert.throws(() => createGiggyTranscription({ apiKey: KEY, pollIntervalMs: 0 }), /pollIntervalMs/);
 });
 
