@@ -128,7 +128,7 @@ def test_unsupported_format_rejected(audio, client, offset, value):
     client.transcriptions.transcribe.assert_not_called()
 
 
-@pytest.mark.parametrize("frames,valid", [(7999, False), (8000, True), (24000000, True), (24000001, False)])
+@pytest.mark.parametrize("frames,valid", [(7999, False), (8000, True), (24000001, True), (691200000, True), (691200001, False)])
 def test_duration_boundaries(audio, client, frames, valid):
     header = bytearray(audio.read_bytes()[:44])
     struct.pack_into("<I", header, 4, 36 + frames * 2)
@@ -141,7 +141,7 @@ def test_duration_boundaries(audio, client, frames, valid):
         assert len(loader.load()) == 1
         client.transcriptions.transcribe.assert_called_once()
     else:
-        with pytest.raises(ValueError, match="25 minutes"):
+        with pytest.raises(ValueError, match="12 hours"):
             loader.load()
         client.transcriptions.transcribe.assert_not_called()
 

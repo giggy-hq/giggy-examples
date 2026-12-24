@@ -13,7 +13,7 @@ from langchain_core.documents import Document
 
 
 class GiggyDocumentLoader(BaseLoader):
-    """Transcribe one local PCM16 mono 16 kHz WAV in free queued Batch mode.
+    """Transcribe one local PCM16 mono 16 kHz WAV in queued Batch mode, which uses credits.
 
     The client owns authentication and transport. Each iteration submits once.
     Inherited async methods use an executor, not native async transport.
@@ -47,8 +47,8 @@ class GiggyDocumentLoader(BaseLoader):
             if (audio.getcomptype(), audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != ("NONE", 1, 2, 16000):
                 raise ValueError("Audio must be PCM16 mono 16 kHz WAV")
             frames = audio.getnframes()
-            if not 8000 <= frames <= 24000000:
-                raise ValueError("Batch recordings must last 0.5 seconds through 25 minutes")
+            if not 8000 <= frames <= 691200000:
+                raise ValueError("Batch recordings must last 0.5 seconds through 12 hours")
             remaining = frames * 2
             while remaining:
                 block = audio.readframes(min(remaining // 2, 524288))

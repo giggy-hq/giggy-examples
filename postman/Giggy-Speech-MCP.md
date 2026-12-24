@@ -10,7 +10,7 @@ The saved **Connect to Giggy Speech MCP** request uses HTTP (Streamable HTTP), `
 4. Retain `generation.generation_uuid`, then poll `get_speech_generation` until completed. Do not resubmit while queued or processing.
 5. Fetch `generation.result.url` without attaching your Giggy API key. The signed result URL is private.
 
-For recorded transcription, call `transcribe_audio` with an authorized WAV data URL (`data:audio/wav;base64,...`), `mode: "batch"`, and optionally `language: "English"`. WAV must be PCM16 LE mono 16 kHz, 0.5–60 seconds for Batch. Poll `get_speech_generation` for the completed transcript. The adjacent sample-recording.wav can be used for evaluation.
+For recorded transcription, call `transcribe_audio` with an authorized WAV data URL (`data:audio/wav;base64,...`), `mode: "batch"`, and optionally `language: "English"`. WAV must be PCM16 LE mono 16 kHz, at least 0.5 seconds, and small enough for the 40 MiB data URL limit. For longer recordings, up to 12 hours, send the WAV file to the REST API instead. Poll `get_speech_generation` for the completed transcript. The adjacent sample-recording.wav can be used for evaluation.
 
 The server also exposes `list_my_voices`. MCP does not ingest live microphone frames. Use the [Python](https://github.com/giggy-ai/giggy-python) or [JavaScript SDK](https://github.com/giggy-ai/giggy-js) for live workflows. Fast and Streaming use prepaid credits; see [pricing](https://giggy.ai/pricing). STT does not provide diarization, word timestamps, sentiment, or PII redaction.
 

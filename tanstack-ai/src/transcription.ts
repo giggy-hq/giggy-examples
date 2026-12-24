@@ -48,8 +48,8 @@ async function readWav(audio: TranscriptionOptions['audio']): Promise<Uint8Array
     }
     offset = next;
   }
-  if (offset !== bytes.length || !format || dataSize === undefined || dataSize < 16000 || dataSize > 48000000)
-    throw new TypeError('Batch recording must contain 0.5 seconds–25 minutes of PCM16 mono 16 kHz audio.');
+  if (offset !== bytes.length || !format || dataSize === undefined || dataSize < 16000 || dataSize > 1382400000)
+    throw new TypeError('Batch recording must contain 0.5 seconds–12 hours of PCM16 mono 16 kHz audio.');
   return bytes;
 }
 
@@ -67,7 +67,7 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 export function createGiggyTranscription(config: GiggyTranscriptionConfig): TranscriptionAdapter<typeof MODEL, GiggyTranscriptionOptions> {
   if (typeof config.apiKey !== 'string' || !config.apiKey.trim()) throw new TypeError('Provide a server-side Giggy apiKey.');
   const timeoutMs = config.timeoutMs ?? 1800000, pollIntervalMs = config.pollIntervalMs ?? 2500;
-  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 1800000) throw new RangeError('timeoutMs must be 1–1800000.');
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 43200000) throw new RangeError('timeoutMs must be 1–43200000.');
   if (!Number.isSafeInteger(pollIntervalMs) || pollIntervalMs < 50 || pollIntervalMs > 60000) throw new RangeError('pollIntervalMs must be 50–60000.');
   const request = config.fetch ?? globalThis.fetch;
   const apiKey = config.apiKey;
