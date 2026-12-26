@@ -1,0 +1,14 @@
+{
+  "name": "giggy-node-tts-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal Node.js 22+ starter for Giggy Batch TTS using native fetch with redirect: manual.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "check": "node --check index.mjs"
+  }
+}
