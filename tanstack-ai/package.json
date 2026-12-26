@@ -1,6 +1,6 @@
 {
   "name": "@giggy-ai/tanstack-ai-adapter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Giggy Batch recording transcription adapter for TanStack AI",
   "license": "ISC",
