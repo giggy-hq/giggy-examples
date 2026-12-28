@@ -62,14 +62,19 @@ else:
             "Content-Type": "application/json",
         },
         json=payload,
+        # requests would forward xi-api-key to the storage host if it followed the 303.
+        allow_redirects=False,
         timeout=600,
     )
     response.raise_for_status()
 
-    if not response.headers.get("Content-Type", "").lower().startswith("audio/"):
+    audio = requests.get(response.headers["Location"], timeout=600)
+    audio.raise_for_status()
+
+    if not audio.headers.get("Content-Type", "").lower().startswith("audio/"):
         raise RuntimeError(
-            f"Expected audio, received: {response.headers.get('Content-Type')}"
+            f"Expected audio, received: {audio.headers.get('Content-Type')}"
         )
 
-    Path("speech.mp3").write_bytes(response.content)
+    Path("speech.mp3").write_bytes(audio.content)
     print("Saved speech.mp3")

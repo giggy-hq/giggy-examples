@@ -25,18 +25,25 @@ function testWav(): Uint8Array {
 
 test('speech model sends native MP3 request and returns audio bytes', async () => {
   let observed: RequestInit | undefined;
-  const model = createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (_url, init) => {
-    observed = init;
+  let download: RequestInit | undefined;
+  const model = createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (url, init) => {
+    if (String(url).endsWith('/text-to-speech')) {
+      observed = init;
+      return new Response(null, { status: 303, headers: { location: 'https://artifact.example/speech.mp3' } });
+    }
+    download = init;
     return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
   } });
   const result = await model.doGenerate({ text: 'hello', voice: 'voice-uuid' });
   assert.deepEqual(Array.from(result.audio as Uint8Array), [1, 2, 3]);
   assert.equal((JSON.parse(String(observed?.body))).output_format, 'mp3_24000_160');
   assert.ok((observed?.headers as Record<string, string>)['idempotency-key']);
+  assert.equal(observed?.redirect, 'manual');
+  assert.equal(new Headers(download?.headers).has('xi-api-key'), false);
 });
 
 test('speech model rejects non-MP3 content type and empty MP3 output', async () => {
-  const makeModel = (response: Response) => createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async () => response });
+  const makeModel = (response: Response) => createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (url) => String(url).endsWith('/text-to-speech') ? new Response(null, { status: 303, headers: { location: 'https://artifact.example/speech.mp3' } }) : response });
   await assert.rejects(Promise.resolve(makeModel(new Response('{"error":"no audio"}', { status: 200, headers: { 'content-type': 'application/json' } })).doGenerate({ text: 'hello', voice: 'voice-uuid' })), /non-MP3/);
   await assert.rejects(Promise.resolve(makeModel(new Response(new Uint8Array(), { status: 200, headers: { 'content-type': 'audio/mpeg' } })).doGenerate({ text: 'hello', voice: 'voice-uuid' })), /empty MP3/);
 });
@@ -90,7 +97,8 @@ test('registers through customProvider for the current AI SDK speech and transcr
   let generation = 0;
   const provider = createGiggy({ apiKey: 'giggy_sk_test', pollIntervalMs: 50, fetch: async (input) => {
     const url = String(input);
-    if (url.endsWith('/text-to-speech')) return new Response(new Uint8Array([1, 2]), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+    if (url.endsWith('/text-to-speech')) return new Response(null, { status: 303, headers: { location: 'https://artifact.example/speech.mp3' } });
+    if (url.endsWith('/speech.mp3')) return new Response(new Uint8Array([1, 2]), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
     if (url.includes('/audio/transcriptions?')) return new Response(JSON.stringify({ generation: { generation_uuid: '00000000-0000-4000-8000-000000000000', status: 'queued' } }), { status: 202 });
     if (url.includes('/generations/')) return new Response(JSON.stringify({ generation: { generation_uuid: '00000000-0000-4000-8000-000000000000', status: 'completed', result: { url: 'https://artifact.example/result.json' } } }), { status: 200 });
     generation++;

@@ -107,14 +107,16 @@ export GIGGY_VOICE_ID="your-giggy-voice-uuid"
 Generate an MP3 with the native Giggy text-to-speech REST API:
 
 ```bash
-curl --fail --show-error \
-  --request POST "https://api.giggy.ai/v1/text-to-speech" \
+audio_url=$(curl -sS --fail -o /dev/null -w "%{redirect_url}" \
+  "https://api.giggy.ai/v1/text-to-speech" \
   --header "xi-api-key: ${GIGGY_API_KEY}" \
   --header "content-type: application/json" \
   --header "idempotency-key: quickstart-$(date +%s)-$$" \
-  --data "{\"text\":\"Hello from Giggy.\",\"voice_id\":\"${GIGGY_VOICE_ID}\",\"model_id\":\"giggyspeech\",\"mode\":\"batch\",\"output_format\":\"mp3_24000_160\",\"voice_settings\":{\"speed\":1}}" \
-  --output speech.mp3
+  --data "{\"text\":\"Hello from Giggy.\",\"voice_id\":\"${GIGGY_VOICE_ID}\",\"model_id\":\"giggyspeech\",\"mode\":\"batch\",\"output_format\":\"mp3_24000_160\",\"voice_settings\":{\"speed\":1}}") &&
+curl --fail "$audio_url" --output speech.mp3
 ```
+
+Giggy answers `303 See Other` with a signed MP3 URL. Download that URL in a second request without your API key. Do not use `curl -L`: it forwards `xi-api-key` to the storage host.
 
 For framework-specific integrations, use the examples below.
 

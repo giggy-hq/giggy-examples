@@ -29,9 +29,15 @@ def generate(url, api_key, payload, destination, params=None):
         headers={"xi-api-key": api_key, "Content-Type": "application/json"},
         json=payload,
         params=params,
+        # requests would forward xi-api-key to the storage host if it followed a redirect.
+        allow_redirects=False,
         timeout=600,
     )
     response.raise_for_status()
+    # Giggy answers 303 with a signed MP3 URL; ElevenLabs answers 200 with the audio.
+    if response.status_code == 303:
+        response = requests.get(response.headers["Location"], timeout=600)
+        response.raise_for_status()
     if not response.headers.get("Content-Type", "").lower().startswith("audio/"):
         raise RuntimeError(
             f"Expected audio, received: {response.headers.get('Content-Type')}"
