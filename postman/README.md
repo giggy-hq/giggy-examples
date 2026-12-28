@@ -2,7 +2,7 @@
 
 Import `Giggy-Speech-API.postman_collection.json` into Postman, or fork the [public workspace](https://www.postman.com/giggy-ai/giggy-speech-api/overview).
 
-Set `GIGGY_API_KEY` in a private environment. Run **Find English voices**, then **Batch TTS (Lowest cost)**. Voice selection is populated from the API response. **Fast TTS (Priority)** is optional. Both use credits.
+Set `GIGGY_API_KEY` in a private environment. Run **Find English voices**, then **Batch TTS (Lowest cost)**. Voice selection is populated from the API response. **Fast TTS (Priority)** is optional. Both use credits. Then run **Download speech MP3** to save the audio.
 
 For recorded transcription select `sample-recording.wav` in the binary body of **Transcribe recording (Batch)**, then use **Check transcript status** and **Download completed transcript**. The sample is Giggy-generated speech: “Hello from Giggy. This is a short recording for speech transcription.” It is PCM16 LE, mono, 16 kHz and contains no private recording.
 

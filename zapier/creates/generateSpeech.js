@@ -9,25 +9,28 @@ const perform = async (z, bundle) => {
     body: { text: bundle.inputData.text, voice_id: bundle.inputData.voice_id, model_id: 'giggyspeech', mode: bundle.inputData.mode || 'batch', output_format: 'mp3_24000_160' },
     raw: true,
     skipThrowForStatus: true,
+    // The HTTP client would forward xi-api-key to the storage host if it followed the 303.
+    redirect: 'manual',
   });
-  if (response.status !== 200) {
+  if (response.status !== 303) {
     throw new z.errors.Error(
       `Giggy speech generation returned HTTP ${response.status}.`,
       'GiggyApiError',
       response.status,
     );
   }
+  const audio = await z.request({ url: response.getHeader('location'), method: 'GET', raw: true });
   const contentType = (
-    response.getHeader?.('content-type') ||
-    response.headers?.get?.('content-type') ||
-    response.headers?.['content-type'] ||
-    response.headers?.['Content-Type'] ||
+    audio.getHeader?.('content-type') ||
+    audio.headers?.get?.('content-type') ||
+    audio.headers?.['content-type'] ||
+    audio.headers?.['Content-Type'] ||
     ''
   ).split(';')[0].trim().toLowerCase();
   if (contentType !== 'audio/mpeg') {
     throw new z.errors.Error('Giggy did not return MP3 audio.', 'InvalidAudioResponse', 502);
   }
-  const bytes = await response.buffer();
+  const bytes = await audio.buffer();
   if (!bytes.length) throw new z.errors.Error('Giggy returned empty MP3 audio.', 'EmptyAudioResponse', 502);
   const audioFile = await z.stashFile(bytes, bytes.length, 'giggy-speech.mp3', 'audio/mpeg');
   return { file: audioFile, content_type: 'audio/mpeg', byte_length: bytes.length };

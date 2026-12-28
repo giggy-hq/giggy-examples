@@ -4,19 +4,26 @@ import test from 'node:test';
 
 const voiceId = '00000000-0000-0000-0000-000000000000';
 const apiKey = 'offline-test-key';
+const signedUrl = 'https://artifact.example/speech.mp3';
 
-async function runWithMockFetch(modulePath, contentType) {
+async function runWithMockFetch(modulePath, contentType, { redirect = false } = {}) {
   const previousFetch = globalThis.fetch;
   const previousKey = process.env.GIGGY_API_KEY;
   const previousVoice = process.env.GIGGY_VOICE_ID;
 
   let request;
+  let download;
 
   process.env.GIGGY_API_KEY = apiKey;
   process.env.GIGGY_VOICE_ID = voiceId;
 
   globalThis.fetch = async (url, init) => {
-    request = { url: String(url), init };
+    if (request) {
+      download = { url: String(url), init };
+    } else {
+      request = { url: String(url), init };
+      if (redirect) return new Response(null, { status: 303, headers: { location: signedUrl } });
+    }
 
     return new Response(
       new Uint8Array([1, 2, 3, 4]),
@@ -29,7 +36,7 @@ async function runWithMockFetch(modulePath, contentType) {
 
   try {
     await import(new URL(modulePath, import.meta.url).href);
-    return request;
+    return { ...request, download };
   } finally {
     globalThis.fetch = previousFetch;
 
@@ -54,6 +61,7 @@ test('native Batch example generates an authenticated MP3 request', async () => 
     const request = await runWithMockFetch(
       '../node/basic-tts/index.mjs',
       'audio/mpeg',
+      { redirect: true },
     );
 
     assert.equal(
@@ -69,6 +77,9 @@ test('native Batch example generates an authenticated MP3 request', async () => 
     assert.equal(payload.mode, 'batch');
     assert.equal(payload.voice_id, voiceId);
     assert.equal(payload.output_format, 'mp3_24000_160');
+    assert.equal(request.init.redirect, 'manual');
+    assert.equal(request.download.url, signedUrl);
+    assert.equal(new Headers(request.download.init?.headers).has('xi-api-key'), false);
 
     const bytes = await readFile(output);
     assert.deepEqual([...bytes], [1, 2, 3, 4]);

@@ -61,9 +61,11 @@ if (values.stt) {
         speed: 1,
       },
     }),
+    // fetch would forward xi-api-key to the storage host if it followed the 303.
+    redirect: 'manual',
   });
 
-  if (!response.ok) {
+  if (response.status !== 303) {
     const errorBody = await response.text();
 
     throw new Error(
@@ -71,8 +73,14 @@ if (values.stt) {
     );
   }
 
+  const audioResponse = await fetch(response.headers.get('location'));
+
+  if (!audioResponse.ok) {
+    throw new Error(`Audio download failed with HTTP ${audioResponse.status}`);
+  }
+
   const outputUrl = new URL('./speech.mp3', import.meta.url);
-  const audio = Buffer.from(await response.arrayBuffer());
+  const audio = Buffer.from(await audioResponse.arrayBuffer());
 
   await writeFile(outputUrl, audio);
 

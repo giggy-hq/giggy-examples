@@ -32,15 +32,21 @@ export function createSpeechModel(config: GiggyModelConfig, modelId = 'giggyspee
         },
         body: JSON.stringify(requestBody),
         signal: options.abortSignal,
+        // fetch would forward xi-api-key to the storage host if it followed the 303.
+        redirect: 'manual',
       });
-      if (!response.ok) {
+      if (response.status !== 303) {
         throw new Error(
           `Giggy TTS failed with HTTP ${response.status}; request not retried.`,
         );
       }
-      const mediaType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+      const location = response.headers.get('location');
+      if (!location) throw new Error('Giggy TTS returned no audio URL.');
+      const audioResponse = await config.fetch(location, { signal: options.abortSignal });
+      if (!audioResponse.ok) throw new Error(`Giggy audio download failed with HTTP ${audioResponse.status}.`);
+      const mediaType = (audioResponse.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
       if (mediaType !== 'audio/mpeg') throw new Error('Giggy TTS returned a non-MP3 response.');
-      const audio = new Uint8Array(await response.arrayBuffer());
+      const audio = new Uint8Array(await audioResponse.arrayBuffer());
       if (!audio.length) throw new Error('Giggy returned an empty MP3 response.');
       return {
         audio,
@@ -50,7 +56,7 @@ export function createSpeechModel(config: GiggyModelConfig, modelId = 'giggyspee
           timestamp: new Date(),
           modelId,
           headers: Object.fromEntries(response.headers.entries()),
-          body: { byteLength: audio.length, contentType: response.headers.get('content-type') },
+          body: { byteLength: audio.length, contentType: audioResponse.headers.get('content-type') },
         },
       };
     },

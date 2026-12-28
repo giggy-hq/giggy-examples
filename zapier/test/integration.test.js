@@ -42,9 +42,14 @@ describe('Giggy Zapier actions', () => {
 
   test('returns synthesized audio as a Zapier file object', async () => {
     let requestOptions;
+    let downloadOptions;
     const result = await generateSpeech({
       request: async (options) => {
-        requestOptions = options;
+        if (options.method === 'POST') {
+          requestOptions = options;
+          return { status: 303, getHeader: () => 'https://artifact.example/speech.mp3' };
+        }
+        downloadOptions = options;
         return { status: 200, headers: { 'content-type': 'audio/mpeg; charset=binary' }, buffer: async () => Buffer.from([0x49, 0x44, 0x33, 0x04]) };
       },
       stashFile: async (bytes, length, filename, contentType) => ({ url: 'https://zapier-files.example/audio', length, filename, contentType }),
@@ -53,12 +58,24 @@ describe('Giggy Zapier actions', () => {
       text: 'hello', voice_id: 'voice-uuid', mode: 'batch', request_id: '00000000-0000-4000-8000-000000000001',
     }));
     expect(requestOptions.headers['xi-api-key']).toBe(apiKey);
+    expect(downloadOptions).toEqual({ url: 'https://artifact.example/speech.mp3', method: 'GET', raw: true });
     expect(result.file.url).toBe('https://zapier-files.example/audio');
+  });
+
+  test('downloads the MP3 from the 303 without the API key', async () => {
+    nock('https://api.giggy.ai', { reqheaders: { 'xi-api-key': apiKey } })
+      .post('/v1/text-to-speech').reply(303, '', { location: 'https://artifact.example/speech.mp3' });
+    const download = nock('https://artifact.example', { badheaders: ['xi-api-key', 'authorization'] })
+      .get('/speech.mp3').reply(200, Buffer.from([0x49, 0x44, 0x33, 0x04]), { 'content-type': 'audio/mpeg' });
+    const result = await tester((z, input) => generateSpeech({ request: z.request, errors: z.errors, stashFile: async () => 'stashed' }, input),
+      bundle({ text: 'hello', voice_id: 'voice-uuid', mode: 'batch', request_id: 'stable-request' }));
+    expect(download.isDone()).toBe(true);
+    expect(result.byte_length).toBe(4);
   });
 
   test('rejects JSON returned with HTTP 200 instead of MP3', async () => {
     await expect(generateSpeech({
-      request: async () => ({ status: 200, headers: { 'content-type': 'application/json' }, buffer: async () => Buffer.from('{"error":"not audio"}') }),
+      request: async (options) => options.method === 'POST' ? ({ status: 303, getHeader: () => 'https://artifact.example/speech.mp3' }) : ({ status: 200, headers: { 'content-type': 'application/json' }, buffer: async () => Buffer.from('{"error":"not audio"}') }),
       errors: { Error: class extends Error {} },
     }, bundle({ text: 'hello', voice_id: 'voice-uuid', mode: 'batch', request_id: 'stable-request' })))
       .rejects.toThrow('Giggy did not return MP3 audio.');
@@ -66,7 +83,7 @@ describe('Giggy Zapier actions', () => {
 
   test('rejects empty MP3 response', async () => {
     await expect(generateSpeech({
-      request: async () => ({ status: 200, headers: { 'content-type': 'audio/mpeg' }, buffer: async () => Buffer.alloc(0) }),
+      request: async (options) => options.method === 'POST' ? ({ status: 303, getHeader: () => 'https://artifact.example/speech.mp3' }) : ({ status: 200, headers: { 'content-type': 'audio/mpeg' }, buffer: async () => Buffer.alloc(0) }),
       errors: { Error: class extends Error {} },
     }, bundle({ text: 'hello', voice_id: 'voice-uuid', mode: 'batch', request_id: 'stable-request' })))
       .rejects.toThrow('Giggy returned empty MP3 audio.');

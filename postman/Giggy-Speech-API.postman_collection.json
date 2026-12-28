@@ -65,7 +65,7 @@
             "key": "Content-Type"
           }
         ],
-        "description": "Batch uses credits at the lowest rate. It is queued and subject to request-size and rate limits. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for completed audio/mpeg; no polling is required. Use Send and Download (or Save Response to a file) and save the response as speech.mp3. Check for HTTP 200 and audio/mpeg before saving; errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
+        "description": "Batch uses credits at the lowest rate. It is queued and subject to request-size and rate limits. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for the finished audio; no polling is required. It answers 303 with a signed MP3 URL, which is saved as audioUrl. Then run Download speech MP3. Redirects are off because following one would send your API key to the storage host. Errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
       },
       "response": [],
       "event": [
@@ -74,12 +74,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Speech returned successfully\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Response is MP3 audio\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"audio/mpeg\"));"
+              "pm.test(\"Speech is ready\", () => pm.response.to.have.status(303));",
+              "if (pm.response.code === 303) pm.collectionVariables.set(\"audioUrl\", pm.response.headers.get(\"Location\"));"
             ]
           }
         }
-      ]
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
     },
     {
       "name": "Fast TTS (Priority)",
@@ -101,7 +104,7 @@
             "key": "Content-Type"
           }
         ],
-        "description": "Fast consumes credits and receives higher queue priority. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for completed audio/mpeg; no polling is required. Use Send and Download (or Save Response to a file) and save the response as speech.mp3. Check for HTTP 200 and audio/mpeg before saving; errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
+        "description": "Fast consumes credits and receives higher queue priority. Set GIGGY_API_KEY in your private Postman environment; never store or share it in this collection. Run Find English voices first, or set voiceId to a returned voice_id. The request waits for the finished audio; no polling is required. It answers 303 with a signed MP3 URL, which is saved as audioUrl. Then run Download speech MP3. Redirects are off because following one would send your API key to the storage host. Errors are JSON. Allow up to 600 seconds for queued generation. Documentation: https://giggy.ai/docs/speech-api"
       },
       "response": [],
       "event": [
@@ -110,12 +113,39 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Speech returned successfully\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Speech is ready\", () => pm.response.to.have.status(303));",
+              "if (pm.response.code === 303) pm.collectionVariables.set(\"audioUrl\", pm.response.headers.get(\"Location\"));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
+    },
+    {
+      "name": "Download speech MP3",
+      "request": {
+        "method": "GET",
+        "url": "{{audioUrl}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": "Run after Batch TTS or Fast TTS. Use Send and Download and save the response as speech.mp3. The signed URL is private and already authorizes this request; never attach your Giggy API key to it."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Speech downloaded\", () => pm.response.to.have.status(200));",
               "pm.test(\"Response is MP3 audio\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"audio/mpeg\"));"
             ]
           }
         }
-      ]
+      ],
+      "response": []
     },
     {
       "name": "Transcribe recording (Batch)",
