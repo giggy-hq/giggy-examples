@@ -14,6 +14,10 @@ The provider exposes only speech and transcription models. It does not expose te
 npm install @giggy-ai/vercel-ai-sdk-provider
 ```
 
+## Changes
+
+0.1.2: Upgrade from 0.1.1 or earlier. Those versions sent your API key to the storage host that serves the finished MP3. This version downloads the MP3 without the key and accepts only HTTPS download URLs.
+
 ## Usage
 
 Run in a server-side Node.js 22+ environment. Set GIGGY_API_KEY on the server; do not expose it through a browser bundle or NEXT_PUBLIC variable.

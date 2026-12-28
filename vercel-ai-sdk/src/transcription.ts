@@ -1,6 +1,6 @@
 import type { TranscriptionModelV3 } from '@ai-sdk/provider';
 import { randomUUID } from 'node:crypto';
-import type { GiggyModelConfig } from './speech.js';
+import { downloadSigned, type GiggyModelConfig } from './speech.js';
 
 export interface GiggyTranscriptionSettings {
   timeoutMs?: number;
@@ -72,7 +72,7 @@ export function createTranscriptionModel(config: GiggyModelConfig, settings: Gig
       const signal = options.abortSignal ? AbortSignal.any([options.abortSignal, timeoutSignal]) : timeoutSignal;
       const headers = { 'xi-api-key': config.apiKey, 'content-type': 'audio/wav', ...options.headers };
       const request = await config.fetch(config.baseURL + '/audio/transcriptions?' + query.toString(), {
-        method: 'POST', headers, body: audio, signal,
+        method: 'POST', headers, body: audio, signal, redirect: 'error',
       });
       if (request.status !== 202) throw new Error('Giggy transcription admission returned HTTP ' + request.status + '; upload was not retried.');
       const admission = await request.json() as { generation?: Generation } & Generation;
@@ -81,7 +81,7 @@ export function createTranscriptionModel(config: GiggyModelConfig, settings: Gig
       let generation: Generation | undefined;
       while (Date.now() < deadline) {
         signal.throwIfAborted();
-        const statusResponse = await config.fetch(config.baseURL + '/generations/' + encodeURIComponent(generationId), { headers: { 'xi-api-key': config.apiKey }, signal });
+        const statusResponse = await config.fetch(config.baseURL + '/generations/' + encodeURIComponent(generationId), { headers: { 'xi-api-key': config.apiKey }, signal, redirect: 'error' });
         if (!statusResponse.ok) throw new Error('Giggy generation lookup failed with HTTP ' + statusResponse.status + '.');
         const statusPayload = await statusResponse.json() as { generation?: Generation } & Generation;
         generation = statusPayload.generation || statusPayload;
@@ -91,10 +91,7 @@ export function createTranscriptionModel(config: GiggyModelConfig, settings: Gig
         await sleep(Math.min(args.pollIntervalMs, Math.max(1, deadline - Date.now())), signal);
       }
       if (!generation || generation.status !== 'completed') throw new Error('Giggy transcription exceeded the configured deadline; inspect generation ' + generationId + ' before taking action.');
-      const signedUrl = generation.result?.url;
-      if (!signedUrl || new URL(signedUrl).protocol !== 'https:') throw new Error('Completed Giggy generation has no valid signed transcript URL.');
-      const artifact = await config.fetch(signedUrl, { signal });
-      if (!artifact.ok) throw new Error('Signed transcript download failed with HTTP ' + artifact.status + '.');
+      const artifact = await downloadSigned(config, generation.result?.url, 'transcript', signal);
       const transcript = await artifact.json() as { text?: unknown; language?: unknown; audio_duration_ms?: unknown };
       if (typeof transcript.text !== 'string') throw new Error('Giggy transcript artifact did not contain text.');
       return {

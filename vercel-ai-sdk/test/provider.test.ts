@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { inspect } from 'node:util';
 import { generateSpeech, transcribe } from 'ai';
 import { createGiggy } from '@giggy-ai/vercel-ai-sdk-provider';
 import { createSpeechModel } from '../src/speech.js';
@@ -46,6 +47,55 @@ test('speech model rejects non-MP3 content type and empty MP3 output', async () 
   const makeModel = (response: Response) => createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (url) => String(url).endsWith('/text-to-speech') ? new Response(null, { status: 303, headers: { location: 'https://artifact.example/speech.mp3' } }) : response });
   await assert.rejects(Promise.resolve(makeModel(new Response('{"error":"no audio"}', { status: 200, headers: { 'content-type': 'application/json' } })).doGenerate({ text: 'hello', voice: 'voice-uuid' })), /non-MP3/);
   await assert.rejects(Promise.resolve(makeModel(new Response(new Uint8Array(), { status: 200, headers: { 'content-type': 'audio/mpeg' } })).doGenerate({ text: 'hello', voice: 'voice-uuid' })), /empty MP3/);
+});
+
+test('speech model accepts a direct 200 audio response with one request', async () => {
+  let calls = 0;
+  const model = createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async () => { calls++; return new Response(new Uint8Array([4, 5]), { status: 200, headers: { 'content-type': 'audio/mpeg' } }); } });
+  const result = await model.doGenerate({ text: 'hello', voice: 'voice-uuid' });
+  assert.deepEqual(Array.from(result.audio as Uint8Array), [4, 5]);
+  assert.equal(calls, 1);
+});
+
+test('downloads refuse non-HTTPS URLs and keep the signed URL and key out of errors and results', async () => {
+  const signed = 'https://artifact.example/file?sig=SIGNED';
+  const id = '00000000-0000-4000-8000-000000000000';
+  const run = async (location: string | undefined, download: () => Promise<Response>) => {
+    const seen: Array<RequestInit | undefined> = [];
+    const config = { apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (input: unknown, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/text-to-speech')) return new Response(null, { status: 303, headers: { 'request-id': 'g1', ...(location === undefined ? {} : { location }) } });
+      if (url.includes('/audio/transcriptions?')) { assert.equal(init?.redirect, 'error'); return Response.json({ generation: { generation_uuid: id, status: 'queued' } }, { status: 202 }); }
+      if (url.includes('/generations/')) { assert.equal(init?.redirect, 'error'); return Response.json({ generation: { generation_uuid: id, status: 'completed', result: { url: location } } }); }
+      seen.push(init);
+      return download();
+    } };
+    const results = await Promise.allSettled([
+      createSpeechModel(config).doGenerate({ text: 'hello', voice: 'voice-uuid' }),
+      createTranscriptionModel(config).doGenerate({ audio: testWav(), mediaType: 'audio/wav' }),
+    ]);
+    for (const init of seen) {
+      assert.equal(new Headers(init?.headers).has('xi-api-key'), false);
+      assert.equal(init?.redirect, 'error');
+    }
+    return { seen, errors: results.map((result) => { assert.equal(result.status, 'rejected'); return inspect((result as PromiseRejectedResult).reason, { depth: 9, showHidden: true }); }) };
+  };
+  for (const location of ['http://artifact.example/file?sig=SIGNED', 'file:///SIGNED', '/SIGNED', 'https://SIGNED:bad', undefined]) {
+    const { seen, errors } = await run(location, async () => new Response('x'));
+    assert.equal(seen.length, 0);
+    for (const error of errors) { assert.match(error, /no valid HTTPS/); assert.doesNotMatch(error, /SIGNED|giggy_sk_/); }
+  }
+  for (const download of [async () => new Response('denied', { status: 403 }), async () => { throw new Error('request to ' + signed + ' failed'); }]) {
+    const { seen, errors } = await run(signed, download);
+    assert.equal(seen.length, 2);
+    for (const error of errors) { assert.match(error, /download failed/); assert.doesNotMatch(error, /SIGNED|giggy_sk_/); }
+  }
+  const model = createSpeechModel({ apiKey: 'giggy_sk_test', baseURL: 'https://api.giggy.ai/v1', fetch: async (input) => String(input).endsWith('/text-to-speech')
+    ? new Response(null, { status: 303, headers: { location: signed, 'request-id': 'g1' } })
+    : new Response(new Uint8Array([1]), { headers: { 'content-type': 'audio/mpeg' } }) });
+  const result = await model.doGenerate({ text: 'hello', voice: 'voice-uuid' });
+  assert.equal(result.response.headers?.['request-id'], 'g1');
+  assert.doesNotMatch(JSON.stringify(result), /SIGNED/);
 });
 
 test('recording model waits for durable completion and omits credentials on signed artifact', async () => {
