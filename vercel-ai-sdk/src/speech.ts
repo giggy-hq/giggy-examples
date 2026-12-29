@@ -7,6 +7,21 @@ export interface GiggyModelConfig {
   fetch: typeof globalThis.fetch;
 }
 
+// Batch and Fast answer 303 with a signed storage URL. That host must never
+// receive the API key, and the URL must never appear in an error.
+export async function downloadSigned(config: GiggyModelConfig, location: unknown, label: string, signal?: AbortSignal): Promise<Response> {
+  if (typeof location !== 'string' || !URL.canParse(location) || new URL(location).protocol !== 'https:') throw new Error(`Giggy returned no valid HTTPS ${label} URL.`);
+  let response: Response;
+  try {
+    response = await config.fetch(location, { redirect: 'error', signal });
+  } catch {
+    signal?.throwIfAborted();
+    throw new Error(`Giggy ${label} download failed.`);
+  }
+  if (!response.ok) throw new Error(`Giggy ${label} download failed with HTTP ${response.status}.`);
+  return response;
+}
+
 export function createSpeechModel(config: GiggyModelConfig, modelId = 'giggyspeech'): SpeechModelV3 {
   return {
     specificationVersion: 'v3',
@@ -35,15 +50,14 @@ export function createSpeechModel(config: GiggyModelConfig, modelId = 'giggyspee
         // fetch would forward xi-api-key to the storage host if it followed the 303.
         redirect: 'manual',
       });
-      if (response.status !== 303) {
+      if (response.status !== 200 && response.status !== 303) {
         throw new Error(
           `Giggy TTS failed with HTTP ${response.status}; request not retried.`,
         );
       }
-      const location = response.headers.get('location');
-      if (!location) throw new Error('Giggy TTS returned no audio URL.');
-      const audioResponse = await config.fetch(location, { signal: options.abortSignal });
-      if (!audioResponse.ok) throw new Error(`Giggy audio download failed with HTTP ${audioResponse.status}.`);
+      const audioResponse = response.status === 303
+        ? await downloadSigned(config, response.headers.get('location'), 'audio', options.abortSignal)
+        : response;
       const mediaType = (audioResponse.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
       if (mediaType !== 'audio/mpeg') throw new Error('Giggy TTS returned a non-MP3 response.');
       const audio = new Uint8Array(await audioResponse.arrayBuffer());
@@ -55,7 +69,7 @@ export function createSpeechModel(config: GiggyModelConfig, modelId = 'giggyspee
         response: {
           timestamp: new Date(),
           modelId,
-          headers: Object.fromEntries(response.headers.entries()),
+          headers: Object.fromEntries([...response.headers].filter(([name]) => name !== 'location')),
           body: { byteLength: audio.length, contentType: audioResponse.headers.get('content-type') },
         },
       };
