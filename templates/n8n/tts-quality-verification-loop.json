@@ -1,0 +1,242 @@
+{
+  "name": "Giggy - TTS Quality Verification Loop (Generate -> STT Check -> Flag Drift)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "TTS Quality Verification Loop (Generate -> STT Check -> Flag Drift) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## TTS Quality Verification Loop (Generate -> STT Check -> Flag Drift)\n\nGenerate speech with Giggy Fast TTS, transcribe it back with Giggy Batch STT, compare text drift, and flag mismatches.\n\n### Setup\n1. Provide a reference script string and target Giggy voice UUID.\n2. Synthesize the audio clip with Giggy Fast TTS.\n3. Convert or pass PCM16 mono 16 kHz WAV audio to Giggy Batch STT.\n4. Retrieve the completed transcript by generation UUID.\n5. Compare normalized reference text vs. transcript and flag drift above threshold.\n\n### Giggy Links\n- Template guide: [tts-quality-verification-loop](https://giggy.ai/templates/tts-quality-verification-loop)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "manual-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "set-reference",
+      "name": "Set Reference Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ref-text",
+              "name": "reference_text",
+              "type": "string",
+              "value": "Welcome to Giggy. Your verification check is running."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Test Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        480,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "generate-tts",
+      "name": "Generate Speech (Fast)",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generate",
+        "voiceSource": "public",
+        "voiceId": {
+          "mode": "id",
+          "value": "={{ $json.voice_id }}"
+        },
+        "text": "={{ $('Set Reference Script').item.json.reference_text }}",
+        "mode": "fast",
+        "options": {
+          "speed": 1
+        }
+      }
+    },
+    {
+      "id": "submit-stt",
+      "name": "Submit STT Check",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        960,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "submit",
+        "binaryProperty": "data",
+        "transcriptionMode": "batch",
+        "language": "en",
+        "clientRequestId": ""
+      }
+    },
+    {
+      "id": "get-stt",
+      "name": "Get STT Transcript",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "get",
+        "generationUuid": "={{ $json.generation_uuid }}"
+      }
+    },
+    {
+      "id": "compare-drift",
+      "name": "Compare Drift",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ref",
+              "name": "reference_text",
+              "type": "string",
+              "value": "={{ $('Set Reference Script').item.json.reference_text }}"
+            },
+            {
+              "id": "actual",
+              "name": "transcribed_text",
+              "type": "string",
+              "value": "={{ $json.text || $json.transcript || \"\" }}"
+            },
+            {
+              "id": "match",
+              "name": "exact_match",
+              "type": "boolean",
+              "value": "={{ ($json.text || \"\").trim().toLowerCase() === $('Set Reference Script').item.json.reference_text.trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Reference Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Reference Script": {
+      "main": [
+        [
+          {
+            "node": "Find Test Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Test Voice": {
+      "main": [
+        [
+          {
+            "node": "Generate Speech (Fast)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Speech (Fast)": {
+      "main": [
+        [
+          {
+            "node": "Submit STT Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit STT Check": {
+      "main": [
+        [
+          {
+            "node": "Get STT Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get STT Transcript": {
+      "main": [
+        [
+          {
+            "node": "Compare Drift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

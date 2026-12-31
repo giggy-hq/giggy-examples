@@ -1,0 +1,202 @@
+{
+  "name": "Giggy - Daily Industry News Digest (RSS/Newsletter -> Morning Audio Briefing)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Daily Industry News Digest (RSS/Newsletter -> Morning Audio Briefing) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Daily Industry News Digest (RSS/Newsletter -> Morning Audio Briefing)\n\nCompile daily RSS or newsletter highlights into a single morning audio briefing MP3 using Giggy Batch TTS.\n\n### Setup\n1. Run on a daily morning schedule to collect RSS or newsletter items.\n2. Combine headlines and short summaries into a single briefing script.\n3. Choose a clear newsreader voice from Giggy.\n4. Synthesize the briefing with Giggy Batch TTS for lowest cost.\n5. Deliver the MP3 to Slack, email, or a private podcast feed.\n\n### Giggy Links\n- Template guide: [daily-news-digest-audio-briefing](https://giggy.ai/templates/daily-news-digest-audio-briefing)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prepare-text",
+      "name": "Prepare Narration Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "script-text",
+              "name": "script_text",
+              "type": "string",
+              "value": "={{ $json.digest_script || \"Good morning. Here is your daily industry audio briefing.\" }}"
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "type": "string",
+              "value": "English"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "discover-voice",
+      "name": "Find Giggy Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "generate-speech",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generate",
+        "voiceSource": "public",
+        "voiceId": {
+          "mode": "id",
+          "value": "={{ $json.voice_id }}"
+        },
+        "text": "={{ $('Prepare Narration Text').item.json.script_text }}",
+        "mode": "batch",
+        "options": {
+          "speed": 1
+        }
+      }
+    },
+    {
+      "id": "output-result",
+      "name": "Deliver Morning MP3 Briefing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "type": "string",
+              "value": "generated"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "daily-news-digest-audio-briefing"
+            },
+            {
+              "id": "docs",
+              "name": "giggy_docs",
+              "type": "string",
+              "value": "https://giggy.ai/docs/speech-api"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Narration Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Narration Text": {
+      "main": [
+        [
+          {
+            "node": "Find Giggy Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Giggy Voice": {
+      "main": [
+        [
+          {
+            "node": "Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Deliver Morning MP3 Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "name": "Giggy - Monday.com Board Updates -> Voice Briefings + Call Logging",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Monday.com Board Updates -> Voice Briefings + Call Logging - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Monday.com Board Updates -> Voice Briefings + Call Logging\n\nSync Giggy Voice Agent post-call logs to Monday.com boards and trigger automated voice briefings when item statuses change.\n\n### Setup\n1. Receive post-call or board update webhook payloads.\n2. Normalize session_id, caller_number, summary, and board item ID.\n3. Create or update the corresponding item on your Monday.com board.\n4. Attach the call summary as an item update for team visibility.\n5. Return HTTP 200 to acknowledge webhook delivery.\n\n### Giggy Links\n- Template guide: [monday-board-voice-briefings-call-log](https://giggy.ai/templates/monday-board-voice-briefings-call-log)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "webhook-trigger",
+      "name": "Giggy Post-Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "monday-board-voice-briefings-call-log",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "normalize-payload",
+      "name": "Normalize Call Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "event",
+              "name": "event",
+              "type": "string",
+              "value": "={{ $json.body?.event || $json.event || \"call.completed\" }}"
+            },
+            {
+              "id": "session-id",
+              "name": "session_id",
+              "type": "string",
+              "value": "={{ $json.body?.session_id || $json.session_id || \"\" }}"
+            },
+            {
+              "id": "caller-number",
+              "name": "caller_number",
+              "type": "string",
+              "value": "={{ $json.body?.caller_number || $json.caller_number || \"\" }}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.body?.summary || $json.summary || \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sync-crm",
+      "name": "Sync to Monday.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://example-crm.invalid/api/calls",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: $json.event, session_id: $json.session_id, caller_number: $json.caller_number, summary: $json.summary }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, template: \"monday-board-voice-briefings-call-log\", session_id: $(\"Normalize Call Payload\").item.json.session_id }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Giggy Post-Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Call Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Call Payload": {
+      "main": [
+        [
+          {
+            "node": "Sync to Monday.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Monday.com": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

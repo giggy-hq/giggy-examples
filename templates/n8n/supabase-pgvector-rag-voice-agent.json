@@ -1,0 +1,152 @@
+{
+  "name": "Giggy - Supabase pgvector RAG Voice Agent (Docs Q&A + Call Logging)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Supabase pgvector RAG Voice Agent (Docs Q&A + Call Logging) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Supabase pgvector RAG Voice Agent (Docs Q&A + Call Logging)\n\nPower a docs Q&A voice agent using Supabase pgvector semantic search paired with Giggy Voice Agent speech and call logging.\n\n### Setup\n1. Receive inbound caller question or session initialization webhook.\n2. Fetch the configured Giggy voice UUID for technical Q&A.\n3. Run a Supabase pgvector similarity search against indexed docs.\n4. Return grounded context snippets for low-latency spoken replies.\n5. Log the question, citations, and call summary to Supabase.\n\n### Giggy Links\n- Template guide: [supabase-pgvector-rag-voice-agent](https://giggy.ai/templates/supabase-pgvector-rag-voice-agent)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "inbound-webhook",
+      "name": "Inbound Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supabase-pgvector-rag-voice-agent",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Agent Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "prepare-context",
+      "name": "Prepare Supabase pgvector Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "type": "string",
+              "value": "={{ $json.voice_id }}"
+            },
+            {
+              "id": "api-base",
+              "name": "giggy_api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "stt-ws",
+              "name": "giggy_live_stt_ws",
+              "type": "string",
+              "value": "wss://api.giggy.ai/v1/audio/transcriptions"
+            },
+            {
+              "id": "integration",
+              "name": "integration",
+              "type": "string",
+              "value": "Supabase pgvector"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-config",
+      "name": "Return Agent Config",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, voice_id: $json.voice_id, api_base: $json.giggy_api_base, live_stt_ws: $json.giggy_live_stt_ws }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Find Agent Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Agent Voice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Supabase pgvector Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Supabase pgvector Context": {
+      "main": [
+        [
+          {
+            "node": "Return Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

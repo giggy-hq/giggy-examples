@@ -1,0 +1,169 @@
+{
+  "name": "Giggy - YouTube / Podcast Clip to Transcript + Social Quotes + Teaser Voiceover",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "YouTube / Podcast Clip to Transcript + Social Quotes + Teaser Voiceover - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## YouTube / Podcast Clip to Transcript + Social Quotes + Teaser Voiceover\n\nTranscribe a video or podcast clip with Giggy Batch STT, pull quotable highlights, and generate a teaser voiceover with Fast TTS.\n\n### Setup\n1. Receive a converted PCM16 mono 16 kHz WAV clip from YouTube or podcast storage.\n2. Submit the clip to Giggy Batch STT and retrieve the completed transcript.\n3. Select top pull-quotes and draft a short teaser script.\n4. Generate a punchy teaser voiceover using Giggy Fast TTS.\n5. Save quotes and teaser audio for social distribution.\n\n### Giggy Links\n- Template guide: [podcast-clip-to-quotes-and-teaser](https://giggy.ai/templates/podcast-clip-to-quotes-and-teaser)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "Clip Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "podcast-clip-to-quotes-and-teaser",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "submit-stt",
+      "name": "Submit Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "submit",
+        "binaryProperty": "data",
+        "transcriptionMode": "batch",
+        "language": "",
+        "clientRequestId": ""
+      }
+    },
+    {
+      "id": "wait-stt",
+      "name": "Wait for Processing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "get-stt",
+      "name": "Get Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "get",
+        "generationUuid": "={{ $json.generation_uuid }}"
+      }
+    },
+    {
+      "id": "output-summary",
+      "name": "Social Quotes + Teaser Audio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "transcript",
+              "name": "transcript",
+              "type": "string",
+              "value": "={{ $json.text || $json.transcript || \"\" }}"
+            },
+            {
+              "id": "target_language",
+              "name": "target_language",
+              "type": "string",
+              "value": "source"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "podcast-clip-to-quotes-and-teaser"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Clip Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Submit Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Transcription": {
+      "main": [
+        [
+          {
+            "node": "Wait for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Processing": {
+      "main": [
+        [
+          {
+            "node": "Get Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcription": {
+      "main": [
+        [
+          {
+            "node": "Social Quotes + Teaser Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

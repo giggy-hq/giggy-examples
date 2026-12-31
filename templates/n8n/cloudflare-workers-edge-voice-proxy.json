@@ -1,0 +1,152 @@
+{
+  "name": "Giggy - Cloudflare Workers Edge Voice Proxy + HMAC Webhook Gateway",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Cloudflare Workers Edge Voice Proxy + HMAC Webhook Gateway - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Cloudflare Workers Edge Voice Proxy + HMAC Webhook Gateway\n\nDeploy a low-latency Cloudflare Workers proxy for Giggy Streaming TTS/STT with HMAC webhook signature verification.\n\n### Setup\n1. Configure your GIGGY_API_KEY and webhook signing secret as Worker secrets.\n2. Proxy REST speech requests to https://api.giggy.ai/v1 with xi-api-key.\n3. Upgrade live STT sessions to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Verify HMAC signatures on inbound post-call webhooks at the edge.\n5. Forward verified events to your downstream automation endpoint.\n\n### Giggy Links\n- Template guide: [cloudflare-workers-edge-voice-proxy](https://giggy.ai/templates/cloudflare-workers-edge-voice-proxy)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "inbound-webhook",
+      "name": "Inbound Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cloudflare-workers-edge-voice-proxy",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Agent Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "prepare-context",
+      "name": "Prepare Cloudflare Workers Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "type": "string",
+              "value": "={{ $json.voice_id }}"
+            },
+            {
+              "id": "api-base",
+              "name": "giggy_api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "stt-ws",
+              "name": "giggy_live_stt_ws",
+              "type": "string",
+              "value": "wss://api.giggy.ai/v1/audio/transcriptions"
+            },
+            {
+              "id": "integration",
+              "name": "integration",
+              "type": "string",
+              "value": "Cloudflare Workers"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-config",
+      "name": "Return Agent Config",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, voice_id: $json.voice_id, api_base: $json.giggy_api_base, live_stt_ws: $json.giggy_live_stt_ws }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Find Agent Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Agent Voice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cloudflare Workers Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Cloudflare Workers Context": {
+      "main": [
+        [
+          {
+            "node": "Return Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

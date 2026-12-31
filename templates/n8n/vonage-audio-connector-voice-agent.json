@@ -1,0 +1,152 @@
+{
+  "name": "Giggy - Vonage Audio Connector 16 kHz Voice Agent Bridge",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Vonage Audio Connector 16 kHz Voice Agent Bridge - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Vonage Audio Connector 16 kHz Voice Agent Bridge\n\nBridge Vonage Audio Connector WebSocket streams (pcm_16000) directly into Giggy live STT and Streaming TTS.\n\n### Setup\n1. Configure your Vonage NCCO to connect audio at 16 kHz PCM.\n2. Resolve the Giggy voice UUID from the voice catalog.\n3. Forward mono LINEAR16 frames to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Play back generated PCM speech from https://api.giggy.ai/v1.\n5. Persist post-call summary metadata after call termination.\n\n### Giggy Links\n- Template guide: [vonage-audio-connector-voice-agent](https://giggy.ai/templates/vonage-audio-connector-voice-agent)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "inbound-webhook",
+      "name": "Inbound Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vonage-audio-connector-voice-agent",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Agent Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "prepare-context",
+      "name": "Prepare Vonage Audio Connector Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "type": "string",
+              "value": "={{ $json.voice_id }}"
+            },
+            {
+              "id": "api-base",
+              "name": "giggy_api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "stt-ws",
+              "name": "giggy_live_stt_ws",
+              "type": "string",
+              "value": "wss://api.giggy.ai/v1/audio/transcriptions"
+            },
+            {
+              "id": "integration",
+              "name": "integration",
+              "type": "string",
+              "value": "Vonage Audio Connector"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-config",
+      "name": "Return Agent Config",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, voice_id: $json.voice_id, api_base: $json.giggy_api_base, live_stt_ws: $json.giggy_live_stt_ws }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Find Agent Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Agent Voice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Vonage Audio Connector Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Vonage Audio Connector Context": {
+      "main": [
+        [
+          {
+            "node": "Return Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

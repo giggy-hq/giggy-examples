@@ -1,0 +1,197 @@
+{
+  "name": "Giggy - PDF / EPUB / Google Doc to Chaptered Audiobook MP3s",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "PDF / EPUB / Google Doc to Chaptered Audiobook MP3s - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## PDF / EPUB / Google Doc to Chaptered Audiobook MP3s\n\nSplit long PDFs, EPUBs, or Google Docs into clean chapters and synthesize chaptered audiobook MP3s with Giggy Batch TTS.\n\n### Setup\n1. Ingest a PDF, EPUB, or Google Doc and split text by chapter headings.\n2. Strip headers, footers, and page numbers for smooth narration.\n3. Select a consistent long-form narrator voice UUID from Giggy.\n4. Submit each chapter to Giggy Batch TTS (async supported for long segments).\n5. Save numbered chapter MP3 files and playlist metadata.\n\n### Giggy Links\n- Template guide: [pdf-doc-to-chaptered-audiobook](https://giggy.ai/templates/pdf-doc-to-chaptered-audiobook)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "Document Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pdf-doc-to-chaptered-audiobook",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "prepare-text",
+      "name": "Prepare Narration Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "script-text",
+              "name": "script_text",
+              "type": "string",
+              "value": "={{ $json.body?.chapter_text || $json.chapter_text || \"Chapter 1 narration ready for audiobook generation.\" }}"
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "type": "string",
+              "value": "English"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "discover-voice",
+      "name": "Find Giggy Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "generate-speech",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generate",
+        "voiceSource": "public",
+        "voiceId": {
+          "mode": "id",
+          "value": "={{ $json.voice_id }}"
+        },
+        "text": "={{ $('Prepare Narration Text').item.json.script_text }}",
+        "mode": "batch",
+        "options": {
+          "speed": 1
+        }
+      }
+    },
+    {
+      "id": "output-result",
+      "name": "Save Chapter MP3s",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "type": "string",
+              "value": "generated"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "pdf-doc-to-chaptered-audiobook"
+            },
+            {
+              "id": "docs",
+              "name": "giggy_docs",
+              "type": "string",
+              "value": "https://giggy.ai/docs/speech-api"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Document Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Narration Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Narration Text": {
+      "main": [
+        [
+          {
+            "node": "Find Giggy Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Giggy Voice": {
+      "main": [
+        [
+          {
+            "node": "Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Save Chapter MP3s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "name": "Giggy - LiveKit Multilingual Voice Agent Starter (1-Click Deploy)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "LiveKit Multilingual Voice Agent Starter (1-Click Deploy) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## LiveKit Multilingual Voice Agent Starter (1-Click Deploy)\n\nProvision a multilingual LiveKit voice agent wired to Giggy Streaming STT and Streaming TTS endpoints.\n\n### Setup\n1. Expose a room/session webhook to initialize a LiveKit multilingual agent.\n2. Fetch available Giggy voice UUIDs for the caller locale.\n3. Point LiveKit TTS to https://api.giggy.ai/v1 with model giggyspeech.\n4. Connect live STT to wss://api.giggy.ai/v1/audio/transcriptions.\n5. Record post-session summary and language metadata.\n\n### Giggy Links\n- Template guide: [livekit-multilingual-voice-agent-starter](https://giggy.ai/templates/livekit-multilingual-voice-agent-starter)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "inbound-webhook",
+      "name": "Inbound Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "livekit-multilingual-voice-agent-starter",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Agent Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "prepare-context",
+      "name": "Prepare LiveKit Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "type": "string",
+              "value": "={{ $json.voice_id }}"
+            },
+            {
+              "id": "api-base",
+              "name": "giggy_api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "stt-ws",
+              "name": "giggy_live_stt_ws",
+              "type": "string",
+              "value": "wss://api.giggy.ai/v1/audio/transcriptions"
+            },
+            {
+              "id": "integration",
+              "name": "integration",
+              "type": "string",
+              "value": "LiveKit"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-config",
+      "name": "Return Agent Config",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, voice_id: $json.voice_id, api_base: $json.giggy_api_base, live_stt_ws: $json.giggy_live_stt_ws }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Find Agent Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Agent Voice": {
+      "main": [
+        [
+          {
+            "node": "Prepare LiveKit Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LiveKit Context": {
+      "main": [
+        [
+          {
+            "node": "Return Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

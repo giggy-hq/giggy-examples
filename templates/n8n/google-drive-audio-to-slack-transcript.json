@@ -1,0 +1,169 @@
+{
+  "name": "Giggy - Google Drive Audio to Transcript + Translated Summary in Slack",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Google Drive Audio to Transcript + Translated Summary in Slack - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Google Drive Audio to Transcript + Translated Summary in Slack\n\nWatch new audio recordings in Google Drive, transcribe with Giggy Batch STT, translate if needed, and post a summary to Slack.\n\n### Setup\n1. Receive a new PCM16 mono 16 kHz WAV recording event from Google Drive.\n2. Submit the WAV binary to Giggy Batch STT with optional target_language translation.\n3. Poll the generation UUID until transcription status is completed.\n4. Format the transcript into a concise team summary.\n5. Post the final summary and transcript reference to a Slack channel.\n\n### Giggy Links\n- Template guide: [google-drive-audio-to-slack-transcript](https://giggy.ai/templates/google-drive-audio-to-slack-transcript)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "New Audio Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "google-drive-audio-to-slack-transcript",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "submit-stt",
+      "name": "Submit Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "submit",
+        "binaryProperty": "data",
+        "transcriptionMode": "batch",
+        "language": "en",
+        "clientRequestId": ""
+      }
+    },
+    {
+      "id": "wait-stt",
+      "name": "Wait for Processing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "get-stt",
+      "name": "Get Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "get",
+        "generationUuid": "={{ $json.generation_uuid }}"
+      }
+    },
+    {
+      "id": "output-summary",
+      "name": "Slack Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "transcript",
+              "name": "transcript",
+              "type": "string",
+              "value": "={{ $json.text || $json.transcript || \"\" }}"
+            },
+            {
+              "id": "target_language",
+              "name": "target_language",
+              "type": "string",
+              "value": "en"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "google-drive-audio-to-slack-transcript"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "New Audio Webhook": {
+      "main": [
+        [
+          {
+            "node": "Submit Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Transcription": {
+      "main": [
+        [
+          {
+            "node": "Wait for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Processing": {
+      "main": [
+        [
+          {
+            "node": "Get Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcription": {
+      "main": [
+        [
+          {
+            "node": "Slack Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

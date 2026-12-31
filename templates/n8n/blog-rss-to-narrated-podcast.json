@@ -1,0 +1,202 @@
+{
+  "name": "Giggy - Blog / RSS Post to Narrated Podcast MP3",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Blog / RSS Post to Narrated Podcast MP3 - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Blog / RSS Post to Narrated Podcast MP3\n\nMonitor an RSS feed, strip article text, synthesize a narrated MP3 with Giggy Batch TTS, and save or publish the episode.\n\n### Setup\n1. Trigger on a new RSS feed item or blog post publication.\n2. Normalize article title and body text for clean narration.\n3. Select an English narrator voice from the Giggy public library.\n4. Generate a narrated MP3 using Giggy Batch TTS (mp3_24000_160).\n5. Upload the audio file to object storage or podcast hosting.\n\n### Giggy Links\n- Template guide: [blog-rss-to-narrated-podcast](https://giggy.ai/templates/blog-rss-to-narrated-podcast)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "RSS Feed Trigger",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://example.com/feed.xml"
+      }
+    },
+    {
+      "id": "prepare-text",
+      "name": "Prepare Narration Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "script-text",
+              "name": "script_text",
+              "type": "string",
+              "value": "={{ $json.title + \". \" + ($json.contentSnippet || $json.summary || \"New article published.\") }}"
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "type": "string",
+              "value": "English"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "discover-voice",
+      "name": "Find Giggy Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "generate-speech",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generate",
+        "voiceSource": "public",
+        "voiceId": {
+          "mode": "id",
+          "value": "={{ $json.voice_id }}"
+        },
+        "text": "={{ $('Prepare Narration Text').item.json.script_text }}",
+        "mode": "batch",
+        "options": {
+          "speed": 1
+        }
+      }
+    },
+    {
+      "id": "output-result",
+      "name": "Upload Podcast MP3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "type": "string",
+              "value": "generated"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "blog-rss-to-narrated-podcast"
+            },
+            {
+              "id": "docs",
+              "name": "giggy_docs",
+              "type": "string",
+              "value": "https://giggy.ai/docs/speech-api"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "RSS Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Narration Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Narration Text": {
+      "main": [
+        [
+          {
+            "node": "Find Giggy Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Giggy Voice": {
+      "main": [
+        [
+          {
+            "node": "Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Upload Podcast MP3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

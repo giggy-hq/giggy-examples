@@ -1,0 +1,149 @@
+{
+  "name": "Giggy - Asana Voice Task Creator & Post-Call Follow-Up Sync",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Asana Voice Task Creator & Post-Call Follow-Up Sync - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Asana Voice Task Creator & Post-Call Follow-Up Sync\n\nTurn spoken action items and Giggy post-call summaries into structured Asana tasks with owners and due dates.\n\n### Setup\n1. Receive Giggy post-call webhook events containing summary and action items.\n2. Normalize session_id, caller_number, assignee, and task details.\n3. Create follow-up tasks in the target Asana project.\n4. Include the call summary and session reference in the task notes.\n5. Acknowledge webhook delivery with HTTP 200.\n\n### Giggy Links\n- Template guide: [asana-voice-task-creator-call-sync](https://giggy.ai/templates/asana-voice-task-creator-call-sync)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "webhook-trigger",
+      "name": "Giggy Post-Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "asana-voice-task-creator-call-sync",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "normalize-payload",
+      "name": "Normalize Call Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "event",
+              "name": "event",
+              "type": "string",
+              "value": "={{ $json.body?.event || $json.event || \"call.completed\" }}"
+            },
+            {
+              "id": "session-id",
+              "name": "session_id",
+              "type": "string",
+              "value": "={{ $json.body?.session_id || $json.session_id || \"\" }}"
+            },
+            {
+              "id": "caller-number",
+              "name": "caller_number",
+              "type": "string",
+              "value": "={{ $json.body?.caller_number || $json.caller_number || \"\" }}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.body?.summary || $json.summary || \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sync-crm",
+      "name": "Sync to Asana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://example-crm.invalid/api/calls",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: $json.event, session_id: $json.session_id, caller_number: $json.caller_number, summary: $json.summary }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, template: \"asana-voice-task-creator-call-sync\", session_id: $(\"Normalize Call Payload\").item.json.session_id }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Giggy Post-Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Call Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Call Payload": {
+      "main": [
+        [
+          {
+            "node": "Sync to Asana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Asana": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

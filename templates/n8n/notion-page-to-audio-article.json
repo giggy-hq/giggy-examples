@@ -1,0 +1,197 @@
+{
+  "name": "Giggy - Notion Page to Audio Article + Embedded Player",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Notion Page to Audio Article + Embedded Player - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Notion Page to Audio Article + Embedded Player\n\nConvert published Notion pages into narrated MP3 audio articles using Giggy Batch TTS for easy listening and sharing.\n\n### Setup\n1. Trigger when a Notion page is marked ready for audio narration.\n2. Extract plain-text paragraphs and strip markdown formatting.\n3. Pick a clear narrator voice from the Giggy voice library.\n4. Generate the MP3 file with Giggy Batch TTS.\n5. Save the audio URL back to the Notion page for an embedded player.\n\n### Giggy Links\n- Template guide: [notion-page-to-audio-article](https://giggy.ai/templates/notion-page-to-audio-article)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "Notion Page Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notion-to-audio",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "prepare-text",
+      "name": "Prepare Narration Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "script-text",
+              "name": "script_text",
+              "type": "string",
+              "value": "={{ $json.body?.content || $json.content || \"Notion page content ready for audio narration.\" }}"
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "type": "string",
+              "value": "English"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "discover-voice",
+      "name": "Find Giggy Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "generate-speech",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "speech",
+        "operation": "generate",
+        "voiceSource": "public",
+        "voiceId": {
+          "mode": "id",
+          "value": "={{ $json.voice_id }}"
+        },
+        "text": "={{ $('Prepare Narration Text').item.json.script_text }}",
+        "mode": "batch",
+        "options": {
+          "speed": 1
+        }
+      }
+    },
+    {
+      "id": "output-result",
+      "name": "Publish Audio Player Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "type": "string",
+              "value": "generated"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "notion-page-to-audio-article"
+            },
+            {
+              "id": "docs",
+              "name": "giggy_docs",
+              "type": "string",
+              "value": "https://giggy.ai/docs/speech-api"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Notion Page Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Narration Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Narration Text": {
+      "main": [
+        [
+          {
+            "node": "Find Giggy Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Giggy Voice": {
+      "main": [
+        [
+          {
+            "node": "Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Publish Audio Player Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

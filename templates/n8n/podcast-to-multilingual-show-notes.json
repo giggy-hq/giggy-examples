@@ -1,0 +1,169 @@
+{
+  "name": "Giggy - Podcast Episode to Multilingual Show Notes + SEO Blog Draft",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Podcast Episode to Multilingual Show Notes + SEO Blog Draft - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Podcast Episode to Multilingual Show Notes + SEO Blog Draft\n\nTranscribe a podcast episode with Giggy Batch STT, translate with target_language, and generate multilingual show notes and SEO drafts.\n\n### Setup\n1. Receive a new podcast episode converted to PCM16 mono 16 kHz WAV.\n2. Submit the WAV binary to Giggy Batch STT with target_language configured.\n3. Poll the generation UUID until the canonical transcript is completed.\n4. Format episode chapters, key takeaways, and SEO blog outline.\n5. Save localized show notes to your CMS or editorial queue.\n\n### Giggy Links\n- Template guide: [podcast-to-multilingual-show-notes](https://giggy.ai/templates/podcast-to-multilingual-show-notes)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "trigger",
+      "name": "Episode Audio Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "podcast-to-multilingual-show-notes",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "submit-stt",
+      "name": "Submit Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "submit",
+        "binaryProperty": "data",
+        "transcriptionMode": "batch",
+        "language": "en",
+        "clientRequestId": ""
+      }
+    },
+    {
+      "id": "wait-stt",
+      "name": "Wait for Processing",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "get-stt",
+      "name": "Get Transcription",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        780,
+        120
+      ],
+      "parameters": {
+        "resource": "transcription",
+        "operation": "get",
+        "generationUuid": "={{ $json.generation_uuid }}"
+      }
+    },
+    {
+      "id": "output-summary",
+      "name": "Multilingual Show Notes + Draft",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "transcript",
+              "name": "transcript",
+              "type": "string",
+              "value": "={{ $json.text || $json.transcript || \"\" }}"
+            },
+            {
+              "id": "target_language",
+              "name": "target_language",
+              "type": "string",
+              "value": "en"
+            },
+            {
+              "id": "template",
+              "name": "template_slug",
+              "type": "string",
+              "value": "podcast-to-multilingual-show-notes"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Episode Audio Webhook": {
+      "main": [
+        [
+          {
+            "node": "Submit Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Transcription": {
+      "main": [
+        [
+          {
+            "node": "Wait for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Processing": {
+      "main": [
+        [
+          {
+            "node": "Get Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcription": {
+      "main": [
+        [
+          {
+            "node": "Multilingual Show Notes + Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

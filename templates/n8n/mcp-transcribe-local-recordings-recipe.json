@@ -1,0 +1,149 @@
+{
+  "name": "Giggy - Cursor / Claude Code \"Transcribe & Summarize Local Recordings\" MCP Recipe",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Cursor / Claude Code \"Transcribe & Summarize Local Recordings\" MCP Recipe - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -260
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 320,
+        "content": "## Cursor / Claude Code \"Transcribe & Summarize Local Recordings\" MCP Recipe\n\nUse the Giggy MCP server in Cursor or Claude Code to transcribe local PCM16 WAV recordings and save structured markdown summaries.\n\n### Setup\n1. Configure the Giggy MCP server (https://giggy.ai/mcp) in your editor.\n2. Convert local audio files to signed PCM16 mono 16 kHz WAV.\n3. Invoke the recorded transcription tool via MCP with mode set to batch.\n4. Wait for the canonical final transcript text.\n5. Generate a structured markdown summary and save it to your repo.\n\n### Giggy Links\n- Template guide: [mcp-transcribe-local-recordings-recipe](https://giggy.ai/templates/mcp-transcribe-local-recordings-recipe)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "starter-webhook",
+      "name": "Starter Trigger Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mcp-transcribe-local-recordings-recipe",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "prep-starter",
+      "name": "Prepare Giggy MCP Server (Transcribe WAV)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "api-base",
+              "name": "api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "endpoint",
+              "name": "endpoint",
+              "type": "string",
+              "value": "/audio/transcriptions?mode=batch"
+            },
+            {
+              "id": "note",
+              "name": "setup_note",
+              "type": "string",
+              "value": "Convert local audio to PCM16 mono 16 kHz WAV before invoking the MCP transcription tool."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "call-giggy",
+      "name": "Call Giggy Speech API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.giggy.ai/v1/integrations/voices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "YOUR_GIGGY_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-starter",
+      "name": "Return Starter Output",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, template: \"mcp-transcribe-local-recordings-recipe\", api_base: \"https://api.giggy.ai/v1\", docs: \"https://giggy.ai/docs/speech-api\" }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Starter Trigger Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Giggy MCP Server (Transcribe WAV)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Giggy MCP Server (Transcribe WAV)": {
+      "main": [
+        [
+          {
+            "node": "Call Giggy Speech API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Giggy Speech API": {
+      "main": [
+        [
+          {
+            "node": "Return Starter Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
