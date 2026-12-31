@@ -1,0 +1,149 @@
+{
+  "name": "Giggy - Inbound Form to Instant AI Qualification Call (Jotform/Typeform -> CRM)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Inbound Form to Instant AI Qualification Call (Jotform/Typeform -> CRM) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -420
+      ],
+      "parameters": {
+        "width": 540,
+        "height": 580,
+        "content": "## Inbound Form to Instant AI Qualification Call (Jotform/Typeform -> CRM)\n\nTrigger an outbound AI qualification call immediately after a Jotform or Typeform submission and log results to your CRM.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Capture inbound lead submissions from Jotform or Typeform via webhook.\n2. Validate phone number and consent metadata before dialing.\n3. Dispatch the lead context to your Giggy Voice Agent qualification flow.\n4. Receive post-call qualification score and summary payload.\n5. Update the lead record in your CRM and notify sales.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Voice Agent, Jotform/Typeform Webhook, CRM Sync.\n- **Target audience & category:** Agency / Sales (CRM Sync).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [form-to-ai-qualification-call](https://giggy.ai/templates/form-to-ai-qualification-call)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "webhook-trigger",
+      "name": "Giggy Post-Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "form-to-ai-qualification-call",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "normalize-payload",
+      "name": "Normalize Call Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "event",
+              "name": "event",
+              "type": "string",
+              "value": "={{ $json.body?.event || $json.event || \"call.completed\" }}"
+            },
+            {
+              "id": "session-id",
+              "name": "session_id",
+              "type": "string",
+              "value": "={{ $json.body?.session_id || $json.session_id || \"\" }}"
+            },
+            {
+              "id": "caller-number",
+              "name": "caller_number",
+              "type": "string",
+              "value": "={{ $json.body?.caller_number || $json.caller_number || \"\" }}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.body?.summary || $json.summary || \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sync-crm",
+      "name": "Sync to CRM (HubSpot / GoHighLevel)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://example-crm.invalid/api/calls",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: $json.event, session_id: $json.session_id, caller_number: $json.caller_number, summary: $json.summary }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, template: \"form-to-ai-qualification-call\", session_id: $(\"Normalize Call Payload\").item.json.session_id }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Giggy Post-Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Call Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Call Payload": {
+      "main": [
+        [
+          {
+            "node": "Sync to CRM (HubSpot / GoHighLevel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to CRM (HubSpot / GoHighLevel)": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "name": "Giggy - Shopify Order Status & Returns Voice Agent",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Shopify Order Status & Returns Voice Agent - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -420
+      ],
+      "parameters": {
+        "width": 540,
+        "height": 580,
+        "content": "## Shopify Order Status & Returns Voice Agent\n\nAutomate inbound ecommerce order lookups and return requests with a Giggy Voice Agent connected to Shopify.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Accept inbound support call events via webhook.\n2. Fetch Giggy voice configuration for your branded store assistant.\n3. Look up order status and return eligibility in Shopify.\n4. Respond with structured order details or escalate complex returns.\n5. Log call outcome and tracking reference for customer support.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Voice Agent, Shopify Order Lookup.\n- **Target audience & category:** Ecommerce / Agency (Voice Agents).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [shopify-order-status-voice-agent](https://giggy.ai/templates/shopify-order-status-voice-agent)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "inbound-webhook",
+      "name": "Inbound Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopify-order-status-voice-agent",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "find-voice",
+      "name": "Find Agent Voice",
+      "type": "n8n-nodes-giggy.giggy",
+      "typeVersion": 1,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "resource": "voice",
+        "operation": "getMany",
+        "voiceSource": "public",
+        "returnAll": false,
+        "simplify": true,
+        "limit": 1,
+        "filters": {
+          "language": "English"
+        }
+      }
+    },
+    {
+      "id": "prepare-context",
+      "name": "Prepare Shopify Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voice-id",
+              "name": "voice_id",
+              "type": "string",
+              "value": "={{ $json.voice_id }}"
+            },
+            {
+              "id": "api-base",
+              "name": "giggy_api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "stt-ws",
+              "name": "giggy_live_stt_ws",
+              "type": "string",
+              "value": "wss://api.giggy.ai/v1/audio/transcriptions"
+            },
+            {
+              "id": "integration",
+              "name": "integration",
+              "type": "string",
+              "value": "Shopify"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-config",
+      "name": "Return Agent Config",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, voice_id: $json.voice_id, api_base: $json.giggy_api_base, live_stt_ws: $json.giggy_live_stt_ws }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Find Agent Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Agent Voice": {
+      "main": [
+        [
+          {
+            "node": "Prepare Shopify Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Shopify Context": {
+      "main": [
+        [
+          {
+            "node": "Return Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

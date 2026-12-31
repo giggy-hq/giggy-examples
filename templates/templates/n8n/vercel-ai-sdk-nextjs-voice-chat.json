@@ -1,0 +1,149 @@
+{
+  "name": "Giggy - Vercel AI SDK Next.js Voice Chat Starter (generateSpeech + transcribe)",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "id": "sticky-note-setup",
+      "name": "Vercel AI SDK Next.js Voice Chat Starter (generateSpeech + transcribe) - Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -420
+      ],
+      "parameters": {
+        "width": 540,
+        "height": 580,
+        "content": "## Vercel AI SDK Next.js Voice Chat Starter (generateSpeech + transcribe)\n\nBuild a Next.js voice chat app powered by @giggy-ai/vercel-ai-sdk-provider using generateSpeech and transcribe.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Install @giggy-ai/vercel-ai-sdk-provider in your Next.js App Router project.\n2. Configure GIGGY_API_KEY server-side targeting https://api.giggy.ai/v1.\n3. Call transcribe() on uploaded PCM16 mono 16 kHz WAV user audio.\n4. Call generateSpeech() with your chosen Giggy voice UUID for assistant replies.\n5. Stream or return audio bytes to the browser chat UI.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** @giggy-ai/vercel-ai-sdk-provider, TTS + STT.\n- **Target audience & category:** Web Developer (Developer CI).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [vercel-ai-sdk-nextjs-voice-chat](https://giggy.ai/templates/vercel-ai-sdk-nextjs-voice-chat)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+      }
+    },
+    {
+      "id": "starter-webhook",
+      "name": "Starter Trigger Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vercel-ai-sdk-nextjs-voice-chat",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "prep-starter",
+      "name": "Prepare Vercel AI SDK Provider",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "api-base",
+              "name": "api_base",
+              "type": "string",
+              "value": "https://api.giggy.ai/v1"
+            },
+            {
+              "id": "endpoint",
+              "name": "endpoint",
+              "type": "string",
+              "value": "/text-to-speech"
+            },
+            {
+              "id": "note",
+              "name": "setup_note",
+              "type": "string",
+              "value": "Install @giggy-ai/vercel-ai-sdk-provider and set GIGGY_API_KEY in Vercel environment variables."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "call-giggy",
+      "name": "Call Giggy Speech API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.giggy.ai/v1/integrations/voices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "YOUR_GIGGY_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "return-starter",
+      "name": "Return Starter Output",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, template: \"vercel-ai-sdk-nextjs-voice-chat\", api_base: \"https://api.giggy.ai/v1\", docs: \"https://giggy.ai/docs/speech-api\" }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Starter Trigger Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Vercel AI SDK Provider",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Vercel AI SDK Provider": {
+      "main": [
+        [
+          {
+            "node": "Call Giggy Speech API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Giggy Speech API": {
+      "main": [
+        [
+          {
+            "node": "Return Starter Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

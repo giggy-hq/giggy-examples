@@ -1,0 +1,82 @@
+{
+  "name": "Giggy - Brand Pronunciation Dictionary Manager (CSV/Sheet -> API Sync)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": "giggy_brand_pronunciation_dictionary_sync"
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.giggy.ai/v1/pronunciation-dictionaries",
+        "method": "post",
+        "headers": [
+          {
+            "name": "xi-api-key",
+            "value": "YOUR_GIGGY_API_KEY"
+          },
+          {
+            "name": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"name\":\"{{1.name}}\",\"rules\":[]}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "status": "200",
+        "body": "{\"ok\":true,\"template\":\"brand-pronunciation-dictionary-sync\",\"status\":\"synced\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true
+    },
+    "exampleReference": "giggy-examples/templates/make",
+    "templateSource": "giggy-examples-top-50",
+    "giggy": {
+      "templateUrl": "https://giggy.ai/templates/brand-pronunciation-dictionary-sync",
+      "galleryUrl": "https://giggy.ai/templates",
+      "docsUrl": "https://giggy.ai/docs/speech-api",
+      "appUrl": "https://giggy.ai/app/speech-api",
+      "pricingUrl": "https://giggy.ai/pricing"
+    }
+  }
+}

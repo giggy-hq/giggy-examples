@@ -1,0 +1,82 @@
+{
+  "name": "Giggy - Vercel AI SDK Next.js Voice Chat Starter (generateSpeech + transcribe)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": "giggy_vercel_ai_sdk_nextjs_voice_chat"
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://api.giggy.ai/v1/text-to-speech",
+        "method": "post",
+        "headers": [
+          {
+            "name": "xi-api-key",
+            "value": "YOUR_GIGGY_API_KEY"
+          },
+          {
+            "name": "content-type",
+            "value": "application/json"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"text\":\"{{1.text}}\",\"voice_id\":\"{{1.voice_id}}\",\"model_id\":\"giggyspeech\",\"mode\":\"batch\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "status": "200",
+        "body": "{\"ok\":true,\"template\":\"vercel-ai-sdk-nextjs-voice-chat\",\"api_base\":\"https://api.giggy.ai/v1\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true
+    },
+    "exampleReference": "giggy-examples/templates/make",
+    "templateSource": "giggy-examples-top-50",
+    "giggy": {
+      "templateUrl": "https://giggy.ai/templates/vercel-ai-sdk-nextjs-voice-chat",
+      "galleryUrl": "https://giggy.ai/templates",
+      "docsUrl": "https://giggy.ai/docs/speech-api",
+      "appUrl": "https://giggy.ai/app/speech-api",
+      "pricingUrl": "https://giggy.ai/pricing"
+    }
+  }
+}
