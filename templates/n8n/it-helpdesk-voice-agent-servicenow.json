@@ -10,12 +10,12 @@
       "typeVersion": 1,
       "position": [
         -280,
-        -260
+        -420
       ],
       "parameters": {
-        "width": 440,
-        "height": 320,
-        "content": "## Inbound IT Helpdesk Voice Agent -> ServiceNow Incident\n\nTriage inbound IT support calls with a Giggy Voice Agent and automatically open prioritized ServiceNow incidents.\n\n### Setup\n1. Route inbound IT helpdesk call webhooks to this starter flow.\n2. Fetch your Giggy support voice UUID from the voice catalog.\n3. Capture caller employee ID, affected system, and urgency level.\n4. Create a structured Incident ticket in ServiceNow.\n5. Return confirmation details and ticket number to the voice agent.\n\n### Giggy Links\n- Template guide: [it-helpdesk-voice-agent-servicenow](https://giggy.ai/templates/it-helpdesk-voice-agent-servicenow)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+        "width": 540,
+        "height": 580,
+        "content": "## Inbound IT Helpdesk Voice Agent -> ServiceNow Incident\n\nTriage inbound IT support calls with a Giggy Voice Agent and automatically open prioritized ServiceNow incidents.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Route inbound IT helpdesk call webhooks to this starter flow.\n2. Fetch your Giggy support voice UUID from the voice catalog.\n3. Capture caller employee ID, affected system, and urgency level.\n4. Create a structured Incident ticket in ServiceNow.\n5. Return confirmation details and ticket number to the voice agent.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Voice Agent, ServiceNow Incident.\n- **Target audience & category:** Enterprise IT (Voice Agents).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [it-helpdesk-voice-agent-servicenow](https://giggy.ai/templates/it-helpdesk-voice-agent-servicenow)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
       }
     },
     {

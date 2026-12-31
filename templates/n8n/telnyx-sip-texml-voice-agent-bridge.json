@@ -10,12 +10,12 @@
       "typeVersion": 1,
       "position": [
         -280,
-        -260
+        -420
       ],
       "parameters": {
-        "width": 440,
-        "height": 320,
-        "content": "## Telnyx SIP/TeXML Inbound Voice Agent Bridge\n\nConnect inbound Telnyx SIP/TeXML calls (ulaw_8000) to a Giggy Voice Agent with live STT and low-latency speech responses.\n\n### Setup\n1. Point your Telnyx TeXML application webhook to the bridge endpoint.\n2. Fetch the configured Giggy voice UUID for the phone line.\n3. Stream inbound 8 kHz audio to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Synthesize replies via https://api.giggy.ai/v1 configured for ulaw_8000.\n5. Log call SID, duration, and summary on disconnect.\n\n### Giggy Links\n- Template guide: [telnyx-sip-texml-voice-agent-bridge](https://giggy.ai/templates/telnyx-sip-texml-voice-agent-bridge)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+        "width": 540,
+        "height": 580,
+        "content": "## Telnyx SIP/TeXML Inbound Voice Agent Bridge\n\nConnect inbound Telnyx SIP/TeXML calls (ulaw_8000) to a Giggy Voice Agent with live STT and low-latency speech responses.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Point your Telnyx TeXML application webhook to the bridge endpoint.\n2. Fetch the configured Giggy voice UUID for the phone line.\n3. Stream inbound 8 kHz audio to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Synthesize replies via https://api.giggy.ai/v1 configured for ulaw_8000.\n5. Log call SID, duration, and summary on disconnect.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Voice Agent, Telnyx (ulaw_8000).\n- **Target audience & category:** Developer / Telco (Voice Agents).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [telnyx-sip-texml-voice-agent-bridge](https://giggy.ai/templates/telnyx-sip-texml-voice-agent-bridge)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
       }
     },
     {

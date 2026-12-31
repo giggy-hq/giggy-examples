@@ -10,12 +10,12 @@
       "typeVersion": 1,
       "position": [
         -280,
-        -260
+        -420
       ],
       "parameters": {
-        "width": 440,
-        "height": 320,
-        "content": "## WhatsApp / Telegram Voice Note -> Transcribe + Translate + Reply\n\nTranscribe incoming WhatsApp or Telegram voice notes with Giggy Fast STT, translate text, and reply with a Fast TTS voice note.\n\n### Setup\n1. Receive an incoming WhatsApp or Telegram voice note webhook.\n2. Convert the voice note to PCM16 mono 16 kHz WAV.\n3. Submit to Giggy Fast STT with target_language set to your desired output language.\n4. Optionally synthesize a localized reply using Giggy Fast TTS.\n5. Send the translated reply back to the sender.\n\n### Giggy Links\n- Template guide: [whatsapp-telegram-voice-note-translator](https://giggy.ai/templates/whatsapp-telegram-voice-note-translator)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+        "width": 540,
+        "height": 580,
+        "content": "## WhatsApp / Telegram Voice Note -> Transcribe + Translate + Reply\n\nTranscribe incoming WhatsApp or Telegram voice notes with Giggy Fast STT, translate text, and reply with a Fast TTS voice note.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Receive an incoming WhatsApp or Telegram voice note webhook.\n2. Convert the voice note to PCM16 mono 16 kHz WAV.\n3. Submit to Giggy Fast STT with target_language set to your desired output language.\n4. Optionally synthesize a localized reply using Giggy Fast TTS.\n5. Send the translated reply back to the sender.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Fast STT (target_language), Fast TTS.\n- **Target audience & category:** Creator / Ops (Audio to Transcript).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [whatsapp-telegram-voice-note-translator](https://giggy.ai/templates/whatsapp-telegram-voice-note-translator)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
       }
     },
     {

@@ -1211,17 +1211,29 @@ function getBacklinks(slug) {
   };
 }
 
-function buildStickyNote(t, x = -280, y = -260) {
+function buildStickyNote(t, x = -280, y = -420) {
   const b = getBacklinks(t.slug);
+  const capabilitiesText = (t.giggyCapabilities || []).join(', ');
   const content = [
     `## ${t.title}`,
     '',
     t.summary,
     '',
-    '### Setup',
+    '### Prerequisites & Credentials',
+    '- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.',
+    '- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.',
+    '- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.',
+    '',
+    '### Step-by-Step Setup',
     ...t.steps.map((s, i) => `${i + 1}. ${s}`),
     '',
-    '### Giggy Links',
+    '### Expected Inputs, Outputs & Customization',
+    `- **Giggy capabilities used:** ${capabilitiesText}.`,
+    `- **Target audience & category:** ${t.audience} (${t.category}).`,
+    '- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.',
+    '- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.',
+    '',
+    '### Giggy Resources',
     `- Template guide: [${t.slug}](${b.templateUrl})`,
     `- All templates: [giggy.ai/templates](${b.galleryUrl})`,
     `- Get your API key: [giggy.ai/app/speech-api](${b.appUrl})`,
@@ -1236,8 +1248,8 @@ function buildStickyNote(t, x = -280, y = -260) {
     typeVersion: 1,
     position: [x, y],
     parameters: {
-      width: 440,
-      height: 320,
+      width: 540,
+      height: 580,
       content,
     },
   };

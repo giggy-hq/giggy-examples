@@ -10,12 +10,12 @@
       "typeVersion": 1,
       "position": [
         -280,
-        -260
+        -420
       ],
       "parameters": {
-        "width": 440,
-        "height": 320,
-        "content": "## Cloudflare Workers Edge Voice Proxy + HMAC Webhook Gateway\n\nDeploy a low-latency Cloudflare Workers proxy for Giggy Streaming TTS/STT with HMAC webhook signature verification.\n\n### Setup\n1. Configure your GIGGY_API_KEY and webhook signing secret as Worker secrets.\n2. Proxy REST speech requests to https://api.giggy.ai/v1 with xi-api-key.\n3. Upgrade live STT sessions to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Verify HMAC signatures on inbound post-call webhooks at the edge.\n5. Forward verified events to your downstream automation endpoint.\n\n### Giggy Links\n- Template guide: [cloudflare-workers-edge-voice-proxy](https://giggy.ai/templates/cloudflare-workers-edge-voice-proxy)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+        "width": 540,
+        "height": 580,
+        "content": "## Cloudflare Workers Edge Voice Proxy + HMAC Webhook Gateway\n\nDeploy a low-latency Cloudflare Workers proxy for Giggy Streaming TTS/STT with HMAC webhook signature verification.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Configure your GIGGY_API_KEY and webhook signing secret as Worker secrets.\n2. Proxy REST speech requests to https://api.giggy.ai/v1 with xi-api-key.\n3. Upgrade live STT sessions to wss://api.giggy.ai/v1/audio/transcriptions.\n4. Verify HMAC signatures on inbound post-call webhooks at the edge.\n5. Forward verified events to your downstream automation endpoint.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Streaming TTS/STT, HMAC Webhook Gateway.\n- **Target audience & category:** Developer (Voice Agents).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [cloudflare-workers-edge-voice-proxy](https://giggy.ai/templates/cloudflare-workers-edge-voice-proxy)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
       }
     },
     {

@@ -10,12 +10,12 @@
       "typeVersion": 1,
       "position": [
         -280,
-        -260
+        -420
       ],
       "parameters": {
-        "width": 440,
-        "height": 320,
-        "content": "## Post-Call Voice Agent Sync to HubSpot (Contact + Call Log + Deal)\n\nIngest Giggy post-call webhooks and sync caller contacts, call summaries, and deal updates into HubSpot.\n\n### Setup\n1. Receive post-call event payloads from the Giggy Voice Agent webhook.\n2. Normalize caller_number, session_id, summary, and outcome fields.\n3. Check if a matching HubSpot contact already exists by phone or email.\n4. Log the call engagement and update deal stage based on outcome.\n5. Return HTTP 200 immediately to acknowledge webhook delivery.\n\n### Giggy Links\n- Template guide: [voice-agent-hubspot-sync](https://giggy.ai/templates/voice-agent-hubspot-sync)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
+        "width": 540,
+        "height": 580,
+        "content": "## Post-Call Voice Agent Sync to HubSpot (Contact + Call Log + Deal)\n\nIngest Giggy post-call webhooks and sync caller contacts, call summaries, and deal updates into HubSpot.\n\n### Prerequisites & Credentials\n- Install the verified `n8n-nodes-giggy` community node package in your n8n instance.\n- Create a Giggy API credential in n8n using an API key from your Giggy workspace (`xi-api-key`). Free starter credits let you test immediately before scaling.\n- Configure any trigger or destination credentials (for example, your webhook URL, cloud storage bucket, CRM, or messaging channel) before activating this workflow.\n\n### Step-by-Step Setup\n1. Receive post-call event payloads from the Giggy Voice Agent webhook.\n2. Normalize caller_number, session_id, summary, and outcome fields.\n3. Check if a matching HubSpot contact already exists by phone or email.\n4. Log the call engagement and update deal stage based on outcome.\n5. Return HTTP 200 immediately to acknowledge webhook delivery.\n\n### Expected Inputs, Outputs & Customization\n- **Giggy capabilities used:** Voice Agent Webhook, HubSpot Sync.\n- **Target audience & category:** Agency / Sales (CRM Sync).\n- **Testing safely:** Run the workflow once manually with a short test input to inspect the JSON output, verify audio/transcript URLs, and confirm downstream mapping before enabling automatic triggers.\n- **Customizing voices & modes:** Swap the default public library voice filter for any saved Voice Clone or Voice Design UUID from your Giggy account, and choose Batch mode for lowest-cost high-volume runs or Fast mode when you need lower turnaround time.\n\n### Giggy Resources\n- Template guide: [voice-agent-hubspot-sync](https://giggy.ai/templates/voice-agent-hubspot-sync)\n- All templates: [giggy.ai/templates](https://giggy.ai/templates)\n- Get your API key: [giggy.ai/app/speech-api](https://giggy.ai/app/speech-api)\n- Speech API docs: [giggy.ai/docs/speech-api](https://giggy.ai/docs/speech-api)\n- Pricing: [giggy.ai/pricing](https://giggy.ai/pricing)"
       }
     },
     {
