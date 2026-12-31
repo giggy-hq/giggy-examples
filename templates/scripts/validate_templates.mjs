@@ -110,6 +110,16 @@ if (!Array.isArray(manifest)) {
         if (!noteText.includes('https://giggy.ai/app/speech-api')) {
           errors.push(`${entry.files.n8n}: stickyNote missing https://giggy.ai/app/speech-api`);
         }
+        const wordCount = noteText.trim().split(/\s+/).filter(Boolean).length;
+        if (wordCount < 150) {
+          errors.push(`${entry.files.n8n}: stickyNote too short (${wordCount} words; minimum 150 for n8n Creator Portal)`);
+        }
+        const snBottom = Number(sticky.position?.[1] ?? 0) + Number(sticky.parameters?.height ?? 0);
+        const nonStickyNodes = nodes.filter((n) => n !== sticky);
+        const minNodeY = nonStickyNodes.length ? Math.min(...nonStickyNodes.map((n) => Number(n.position?.[1] ?? 0))) : Infinity;
+        if (snBottom > minNodeY - 20) {
+          errors.push(`${entry.files.n8n}: stickyNote overlaps workflow nodes (bottom=${snBottom}, minNodeY=${minNodeY})`);
+        }
       }
 
       if (!n8nJson.connections || typeof n8nJson.connections !== 'object') {

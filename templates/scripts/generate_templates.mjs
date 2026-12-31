@@ -1211,7 +1211,7 @@ function getBacklinks(slug) {
   };
 }
 
-function buildStickyNote(t, x = -280, y = -420) {
+function buildStickyNote(t, x = -280, y = -540) {
   const b = getBacklinks(t.slug);
   const capabilitiesText = (t.giggyCapabilities || []).join(', ');
   const content = [

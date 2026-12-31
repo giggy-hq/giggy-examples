@@ -33,7 +33,7 @@ The [developer tool guide](https://giggy.ai/docs/speech-api#api-developer-tools)
 
 ## First recorded transcript
 
-Prepare signed PCM16 mono 16 kHz WAV, 0.5 seconds–12 hours. Run `python -m pip install giggy==0.2.0`, set `GIGGY_API_KEY`, and run this from your application directory:
+Prepare signed PCM16 mono 16 kHz WAV, 0.5 secondsâ€“12 hours. Run `python -m pip install giggy==0.2.0`, set `GIGGY_API_KEY`, and run this from your application directory:
 
 ```python
 import os
@@ -91,7 +91,7 @@ print("Follow up" if "cancel my subscription" in text.casefold() else "No phrase
 - MCP endpoint: https://giggy.ai/mcp
 - Pricing: https://giggy.ai/pricing
 - MCP setup repository: https://github.com/giggy-hq/giggy-mcp
-- [Postman API Collection](postman/Giggy-Speech-API.postman_collection.json) — [Public Postman workspace](https://www.postman.com/giggy-ai/giggy-speech-api/overview)
+- [Postman API Collection](postman/Giggy-Speech-API.postman_collection.json) â€” [Public Postman workspace](https://www.postman.com/giggy-ai/giggy-speech-api/overview)
 - [Batch TTS with Python](python/basic-tts/README.md)
 - [Giggy vs ElevenLabs TTS Comparison](tutorials/02-giggy-vs-elevenlabs/README.md)
 
@@ -364,9 +364,9 @@ Start with the complete [Python recording walkthrough](python/basic-tts/README.m
 | Pipecat voice agent | Existing [Giggy STT adapter](https://github.com/giggy-hq/pipecat-giggy#speech-to-text) plus the TTS example here | Follow that adapter's pinned requirements and readiness/frame contract; use its documented duration limits |
 | Vapi phone agent | Existing custom TTS configuration; export completed call recordings for the recording walkthrough | Choose a supported Vapi transcriber separately. The custom TTS webhook does not make Giggy a native Vapi STT provider |
 
-Live STT defaults to `wss://api.giggy.ai/v1/audio/transcriptions`: authenticate in upgrade headers, send JSON `start`, wait for `generation_created` and `ready`, then send binary mono LINEAR16 at 8 or 16 kHz. Send JSON `stop` after the real tail and validate `input_complete`, fenced final text and the canonical saved result. There are no per-frame HTTPS requests. Raw sessions use server endpointing by default; `options.endpointing="external"` leaves boundaries to the application. Framework source adapters use external endpointing, 16 kHz PCM and 0.5–30 second utterances. Never reconnect or replay ambiguous input automatically. Long conversations need explicit application turn boundaries; this guide does not present a reconnection or automatic retry rail.
+Live STT defaults to `wss://api.giggy.ai/v1/audio/transcriptions`: authenticate in upgrade headers, send JSON `start`, wait for `generation_created` and `ready`, then send binary mono LINEAR16 at 8 or 16 kHz. Send JSON `stop` after the real tail and validate `input_complete`, fenced final text and the canonical saved result. There are no per-frame HTTPS requests. Raw sessions use server endpointing by default; `options.endpointing="external"` leaves boundaries to the application. Framework source adapters use external endpointing, 16 kHz PCM and 0.5â€“30 second utterances. Never reconnect or replay ambiguous input automatically. Long conversations need explicit application turn boundaries; this guide does not present a reconnection or automatic retry rail.
 
-For an end-to-end STT → LLM → TTS example, the existing [Giggy voice-agent repository](https://github.com/giggy-ai/giggy-voice-agent) provides a separate server-side bridge with its own README and requirements. The core flow is recognition, a checked LLM reply, then speech synthesis. Do not send provisional text to actions that require a verified final transcript. Stop owned reply/playback work when your application's interruption detector fires.
+For an end-to-end STT â†’ LLM â†’ TTS example, the existing [Giggy voice-agent repository](https://github.com/giggy-ai/giggy-voice-agent) provides a separate server-side bridge with its own README and requirements. The core flow is recognition, a checked LLM reply, then speech synthesis. Do not send provisional text to actions that require a verified final transcript. Stop owned reply/playback work when your application's interruption detector fires.
 
 ### Migrating an OpenAI application
 
